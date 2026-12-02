@@ -1,0 +1,51 @@
+// Dev helper: drive the game headlessly in local Chrome/Edge and save screenshots.
+// Usage: node tools/shot.mjs [url] [outDir]
+import { chromium } from 'playwright-core';
+import { existsSync } from 'node:fs';
+
+const url = process.argv[2] ?? 'http://localhost:5173/';
+const out = process.argv[3] ?? 'screenshots';
+const exe = [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+].find(existsSync);
+
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
+page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
+await page.goto(url);
+await page.waitForSelector('#start', { timeout: 60000 });
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${out}/01-help.png` });
+await page.click('#start');
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}/02-parked.png` });
+const hold = async (key, ms) => { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); };
+await page.keyboard.press('KeyP');
+await page.keyboard.press('F3');
+await hold('KeyW', 5000);
+await page.screenshot({ path: `${out}/03-driving.png` });
+await page.keyboard.down('KeyW');
+await hold('KeyD', 1500);
+await page.keyboard.up('KeyW');
+await page.screenshot({ path: `${out}/04-turning.png` });
+await page.keyboard.press('KeyC');
+await page.waitForTimeout(1200);
+await page.screenshot({ path: `${out}/05-cockpit.png` });
+await page.keyboard.press('KeyC');
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${out}/06-orbit.png` });
+// Drag to look at the left (door) side, then the front.
+const drag = async (dx) => { await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.move(640 + dx, 360, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(1200); };
+await drag(-300);
+await page.screenshot({ path: `${out}/07-left-side.png` });
+await drag(-330);
+await page.screenshot({ path: `${out}/08-front.png` });
+await drag(-300);
+await page.screenshot({ path: `${out}/09-right-side.png` });
+const debug = await page.textContent('#debug');
+console.log(debug);
+console.log(errors.length ? errors.slice(0, 20).join('\n') : 'no console errors');
+await browser.close();
