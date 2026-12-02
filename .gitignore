@@ -6,3 +6,5 @@ target/
 !.env.example
 *.log
 screenshots/
+supabase/.temp/
+supabase/.branches/

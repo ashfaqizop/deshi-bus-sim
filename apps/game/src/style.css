@@ -40,8 +40,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color:
 .title-badge .logo { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: #fff; text-shadow: 2px 2px 0 #3d0610; }
 .title-badge .sub { font-size: 13px; color: var(--yellow); font-weight: 600; }
 
-.top-right { position: absolute; top: 14px; right: 16px; padding: 8px 14px; font-size: 14px; }
+.top-right { position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 14px; }
+.top-right .status { padding: 8px 14px; }
 .top-right .sep { margin: 0 8px; opacity: 0.5; }
+.profile { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; pointer-events: auto; border-left: 4px solid var(--yellow); }
+.profile b { font-family: var(--font-display); font-size: 17px; }
+.profile .money { color: var(--yellow); font-weight: 700; }
+.profile button { font: 600 12px var(--font-body); color: var(--ink); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.profile button:hover { background: rgba(255, 46, 99, 0.5); }
 .key { display: inline-block; padding: 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); font-family: monospace; }
 
 .cluster { position: absolute; right: 18px; bottom: 18px; padding: 12px 16px 12px; min-width: 290px; border-top: 5px solid transparent; border-image: var(--art) 1; border-radius: 0 0 12px 12px; }
@@ -94,3 +100,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color:
 .calib .calib-step { font-size: 13px; opacity: 0.7; }
 .calib p { font-size: 18px; }
 .calib .hint { font-size: 12px; opacity: 0.6; }
+
+/* ---------- Auth ---------- */
+.auth-wrap { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(40, 10, 20, 0.55), rgba(5, 3, 8, 0.85)); }
+.auth { width: min(420px, calc(100vw - 32px)); padding: 0 26px 22px; background: rgba(24, 16, 30, 0.96); display: flex; flex-direction: column; gap: 10px; }
+.auth .art-strip { margin: 0 -26px 6px; }
+.auth h1 { margin: 2px 0 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 40px; color: var(--yellow); text-shadow: 3px 3px 0 #7a1020; }
+.auth .lead { margin: 0 0 6px; text-align: center; font-family: var(--font-serif); opacity: 0.85; }
+.auth .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.auth .tabs button { font: 700 15px var(--font-body); color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 8px; cursor: pointer; }
+.auth .tabs button.active { background: var(--pink); color: #fff; }
+.auth label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; opacity: 0.95; }
+.auth input { font: 16px var(--font-body); color: var(--ink); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 10px 12px; outline: none; user-select: text; }
+.auth input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.2); }
+.auth input.code { font: 700 26px ui-monospace, Consolas, monospace; letter-spacing: 8px; text-align: center; }
+.auth .primary { margin-top: 6px; font-family: var(--font-display); font-weight: 800; font-size: 20px; padding: 10px; border: 0; border-radius: 30px; cursor: pointer; color: #2a0a10; background: linear-gradient(135deg, var(--yellow), var(--orange)); box-shadow: 0 4px 0 #a3530a; }
+.auth .primary.busy { opacity: 0.6; cursor: progress; }
+.auth .msg { min-height: 20px; font-size: 14px; color: #ff8fa3; text-align: center; }
+.auth .msg.ok { color: #8ff0b8; }
+.auth .info { margin: 0; font-size: 14px; line-height: 1.6; }
+.auth .links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.auth .link { font: 600 13px var(--font-body); color: var(--teal); background: none; border: 0; cursor: pointer; padding: 2px 0; }
+.auth .or { display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: 0.6; }
+.auth .or::before, .auth .or::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.2); }
+.auth .oauth { font: 700 15px var(--font-body); padding: 10px; border-radius: 8px; border: 0; cursor: pointer; color: #fff; }
+.auth .oauth.google { background: #fff; color: #222; }
+.auth .oauth.discord { background: #5865f2; }

@@ -1,0 +1,49 @@
+# Builds the Windows installer. Rust is compiled ONLY here, never on developer machines.
+# Manual run: Actions → "Desktop build" → Run workflow (installer appears as an artifact).
+# Release: push a tag like v0.1.0 → installer is attached to a GitHub pre-release.
+name: Desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: npm ci
+      - run: npm test
+      - name: Build game frontend
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_AUTH_PROVIDERS: ${{ vars.VITE_AUTH_PROVIDERS }}
+      - name: Build desktop app (Tauri)
+        run: npm run tauri -w @deshi/desktop -- build --ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deshi-bus-sim-windows
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - name: Publish pre-release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" apps/desktop/src-tauri/target/release/bundle/nsis/*.exe \
+            --title "দেশী বাস সিম $GITHUB_REF_NAME" --generate-notes --prerelease

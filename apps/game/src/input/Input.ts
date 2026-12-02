@@ -2,11 +2,11 @@ import type { BusControls, SteerDevice } from '@deshi/sim';
 
 export type GameAction =
   | 'shiftUp' | 'shiftDown' | 'toggleGearMode' | 'camera' | 'reset' | 'parkingBrake'
-  | 'engine' | 'help' | 'mute' | 'debug' | 'calibrate';
+  | 'engine' | 'help' | 'mute' | 'debug' | 'calibrate' | 'fullscreen';
 
 const KEY_ACTIONS: Record<string, GameAction> = {
   KeyE: 'shiftUp', KeyQ: 'shiftDown', KeyT: 'toggleGearMode', KeyC: 'camera', KeyR: 'reset',
-  KeyP: 'parkingBrake', KeyI: 'engine', F1: 'help', KeyM: 'mute', F3: 'debug', F2: 'calibrate',
+  KeyP: 'parkingBrake', KeyI: 'engine', F1: 'help', KeyM: 'mute', F3: 'debug', F2: 'calibrate', F11: 'fullscreen',
 };
 
 /** Standard-mapping gamepad buttons. */
@@ -60,8 +60,10 @@ export class Input {
 
   constructor() {
     window.addEventListener('keydown', (e) => {
+      // Never steal keys from text fields (login form, chat later).
+      if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
       for (const l of this.extraListeners) l(e);
-      if (e.code === 'F1' || e.code === 'F2' || e.code === 'F3' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+      if (/^F(1|2|3|11)$/.test(e.code) || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
       if (this.captured) return;
       if (!e.repeat && KEY_ACTIONS[e.code]) this.actions.push(KEY_ACTIONS[e.code]);
       this.keys.add(e.code);

@@ -14,3 +14,8 @@ export function bnGear(gear: number): string {
   if (gear === 0) return 'N';
   return bnNum(gear);
 }
+
+/** Taka with South-Asian digit grouping: ৳ ১২,৩৪,৫৬৭ */
+export function bnMoney(n: number): string {
+  return '৳ ' + bnNum(Math.round(n).toLocaleString('en-IN'));
+}

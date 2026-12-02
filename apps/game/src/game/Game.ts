@@ -11,6 +11,8 @@ import { WheelCalibration } from '../input/WheelCalibration';
 import { BusAudio } from '../audio/BusAudio';
 import { Hud } from '../ui/Hud';
 import { bnFixed } from '../ui/bn';
+import type { Profile } from '../net/supabase';
+import { isTauri } from '@tauri-apps/api/core';
 
 const STEP = 1 / 120;
 const MAX_STEPS = 12;
@@ -83,6 +85,26 @@ export class Game {
     return g;
   }
 
+  /** Show the controls/help card (game stays paused until the player starts). */
+  showHelp() { this.hud.setHelp(true); this.paused = true; }
+  setProfile(p: Profile | null, onLogout?: () => void) { this.hud.setProfile(p, onLogout); }
+  toast(msg: string, seconds?: number) { this.hud.toast(msg, seconds); }
+  /** Block gameplay keys (e.g. while a login form is open). */
+  set inputCaptured(v: boolean) { this.input.captured = v; }
+
+  private async toggleFullscreen() {
+    try {
+      if (isTauri()) {
+        const { getCurrentWindow } = await import('@tauri-apps/api/window');
+        const w = getCurrentWindow();
+        await w.setFullscreen(!(await w.isFullscreen()));
+      } else if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (e) {
+      console.warn('fullscreen failed', e);
+    }
+  }
+
   private resume() {
     this.paused = false;
     this.audio.start();
@@ -135,6 +157,7 @@ export class Game {
       case 'mute': hud.toast(this.audio.toggleMute() ? 'শব্দ বন্ধ' : 'শব্দ চালু', 1.2); break;
       case 'debug': this.debug = !this.debug; if (!this.debug) hud.setDebug(null); break;
       case 'calibrate': this.calib.start(); break;
+      case 'fullscreen': void this.toggleFullscreen(); break;
     }
   }
 

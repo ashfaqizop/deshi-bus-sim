@@ -16,7 +16,20 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
 await page.goto(url);
-await page.waitForSelector('#start', { timeout: 60000 });
+// Login screen (if Supabase is configured) — screenshot it, then sign in with TEST_EMAIL/TEST_PASSWORD if given.
+await page.waitForSelector('.auth, #start:not(.x)', { timeout: 60000 }).catch(() => {});
+await page.waitForTimeout(1500);
+if (await page.$('.auth')) {
+  await page.screenshot({ path: `${out}/00-login.png` });
+  await page.click('[data-tab="signup"]');
+  await page.screenshot({ path: `${out}/00-signup.png` });
+  if (!process.env.TEST_EMAIL) { console.log('login screen shown; set TEST_EMAIL/TEST_PASSWORD to go further'); await browser.close(); process.exit(0); }
+  await page.click('[data-tab="login"]');
+  await page.fill('input[name=email]', process.env.TEST_EMAIL);
+  await page.fill('input[name=password]', process.env.TEST_PASSWORD ?? '');
+  await page.click('.primary');
+}
+await page.waitForSelector('#help:not(.hidden) #start', { timeout: 60000 });
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${out}/01-help.png` });
 await page.click('#start');

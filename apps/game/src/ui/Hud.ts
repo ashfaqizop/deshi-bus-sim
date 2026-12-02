@@ -1,4 +1,5 @@
-import { bnFixed, bnGear } from './bn';
+import { bnFixed, bnGear, bnMoney } from './bn';
+import type { Profile } from '../net/supabase';
 
 export interface HudState {
   speedKmh: number;
@@ -34,7 +35,10 @@ export class Hud {
   constructor(root: HTMLElement) {
     root.innerHTML = `
       <div class="title-badge"><span class="logo">দেশী বাস সিম</span><span class="sub">পরীক্ষা মাঠ</span></div>
-      <div class="top-right panel"><span id="cam"></span><span class="sep">•</span><span class="key">F1</span> সাহায্য</div>
+      <div class="top-right">
+        <div class="profile panel hidden" id="profile"><span class="avatar">👤</span><b id="pname"></b><span class="money" id="pmoney"></span><button type="button" id="logout" title="লগআউট">লগআউট</button></div>
+        <div class="panel status"><span id="cam"></span><span class="sep">•</span><span class="key">F1</span> সাহায্য <span class="sep">•</span><span class="key">F11</span> ফুলস্ক্রিন</div>
+      </div>
       <div class="cluster panel">
         <div class="rpm">${Array.from({ length: SEGMENTS }, () => '<i></i>').join('')}</div>
         <div class="row">
@@ -49,7 +53,7 @@ export class Hud {
       </div>
       <div class="toast hidden" id="toast"></div>
       <div class="debug panel hidden" id="debug"></div>
-      <div class="help-wrap" id="help">
+      <div class="help-wrap hidden" id="help">
         <div class="help panel">
           <div class="art-strip"></div>
           <h1>দেশী বাস সিম</h1>
@@ -103,6 +107,17 @@ export class Hud {
   }
 
   onStart(cb: () => void) { this.startCb = cb; }
+
+  setProfile(p: Profile | null, onLogout?: () => void) {
+    const box = this.helpEl.ownerDocument.getElementById('profile')!;
+    box.classList.toggle('hidden', !p);
+    if (!p) return;
+    box.querySelector('#pname')!.textContent = p.username;
+    box.querySelector('#pmoney')!.textContent = bnMoney(p.money);
+    const btn = box.querySelector<HTMLButtonElement>('#logout')!;
+    btn.classList.toggle('hidden', !onLogout);
+    btn.onclick = () => onLogout?.();
+  }
   get helpVisible() { return !this.helpEl.classList.contains('hidden'); }
   setHelp(v: boolean) { this.helpEl.classList.toggle('hidden', !v); }
 
