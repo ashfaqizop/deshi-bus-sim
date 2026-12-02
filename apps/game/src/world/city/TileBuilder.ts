@@ -241,6 +241,8 @@ export function* buildTile(t: TileData, mats: CityMaterials, size: number): Gene
 
   // ---- roads ----
   const wirePoles: WirePole[] = [];
+  overheadDecks = deckIndex(t);
+  motorSegs = motorIndex(t);
   for (const r of t.roads) buildRoad(r, mats, batch, col, inst, posts, wirePoles);
   yield;
 
@@ -300,7 +302,7 @@ export function* buildTile(t: TileData, mats: CityMaterials, size: number): Gene
     if (b.empty) continue;
     const mesh = new THREE.Mesh(b.toGeometry(), m);
     mesh.receiveShadow = true;
-    mesh.castShadow = m === mats.pillar || m === mats.deck || mats.facades.includes(m as THREE.MeshStandardMaterial) || mats.shopfronts.includes(m as THREE.MeshStandardMaterial);
+    mesh.castShadow = m === mats.pillar || m === mats.deck || m === mats.soffit || m === mats.deckFascia || m === mats.barrier || mats.facades.includes(m as THREE.MeshStandardMaterial) || mats.shopfronts.includes(m as THREE.MeshStandardMaterial);
     group.add(mesh);
   }
   inst.build(group, mats.props);
@@ -315,7 +317,7 @@ function buildRoad(r: Road, mats: CityMaterials, batch: (m: THREE.Material) => B
   const fr = polylineFrames(pts);
   const hw = r.width / 2;
   const ped = PED.has(r.kind);
-  const mat = r.kind === 'pedestrian' ? mats.sidewalk : ped ? mats.footway : mats.road(r.lanes, r.oneway, MAJOR.has(r.kind) && r.lanes >= 2);
+  const mat = r.kind === 'pedestrian' ? mats.sidewalk : ped ? mats.footway : r.minor ? mats.junction : mats.road(r.lanes, r.oneway, MAJOR.has(r.kind) && r.lanes >= 2);
   // Bigger roads draw on top where pieces overlap; a tiny per-way offset separates equals.
   const yOff = ped ? Y_FOOT : Y_ROAD + (MAJOR.has(r.kind) ? 0.006 : 0) + hash01(r.id, 13) * 0.003;
   const b = batch(mat);
@@ -330,44 +332,9 @@ function buildRoad(r: Road, mats: CityMaterials, batch: (m: THREE.Material) => B
     if (r.elevated) col.quad(L0, R0, R1, L1);
   }
 
-  const elevatedPiece = r.elevated && pts.some((p) => p[1] > 1.5);
+  const elevatedPiece = r.elevated && pts.some((p) => p[1] > 0.25);
   if (elevatedPiece) {
-    // Deck slab, parapets and pillars.
-    const deck = batch(mats.deck);
-    const thick = ped ? 0.4 : 0.9, para = ped ? 1.1 : 0.9;
-    for (let i = 0; i < pts.length - 1; i++) {
-      for (const side of [1, -1]) {
-        const e = hw + 0.25;
-        const t0 = at(i, side * e), t1 = at(i + 1, side * e);
-        const b0: V3 = [t0[0], t0[1] - thick, t0[2]], b1: V3 = [t1[0], t1[1] - thick, t1[2]];
-        deck.quad(b0, b1, t1, t0, [0, 0], [1, 0], [1, 1], [0, 1]);
-        const p0: V3 = [t0[0], t0[1] + para, t0[2]], p1: V3 = [t1[0], t1[1] + para, t1[2]];
-        deck.quad(t0, t1, p1, p0, [0, 0], [1, 0], [1, 1], [0, 1]);
-        col.quad(t0, t1, p1, p0);
-      }
-      const bl0 = at(i, hw + 0.25, -thick), br0 = at(i, -hw - 0.25, -thick), bl1 = at(i + 1, hw + 0.25, -thick), br1 = at(i + 1, -hw - 0.25, -thick);
-      deck.quad(bl0, bl1, br1, br0, [0, 0], [1, 0], [1, 1], [0, 1]);
-    }
-    // Pillars every ~26 m where the deck is high enough.
-    const total = fr[fr.length - 1].along;
-    const first = (26 - ((r.d0 % 26) + 26) % 26) % 26;
-    for (let s = first; s < total; s += 26) {
-      let i = 0;
-      while (i < fr.length - 2 && fr[i + 1].along < s) i++;
-      const seg = fr[i + 1].along - fr[i].along || 1;
-      const k = (s - fr[i].along) / seg;
-      const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k, z = pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k;
-      const h = y - thick;
-      if (h < 2.5) continue;
-      const yaw = Math.atan2(pts[i + 1][0] - pts[i][0], -(pts[i + 1][2] - pts[i][2]));
-      const offs = r.width > 11 ? [-r.width / 4, r.width / 4] : [0];
-      for (const o of offs) {
-        const nx = fr[i].n[0], nz = fr[i].n[1];
-        const px = x + nx * o, pz = z + nz * o;
-        instPillar(inst, px, pz, h, yaw);
-        posts.push([px, pz, 0.8, h]);
-      }
-    }
+    buildElevatedDeck(r, pts, fr, hw, ped, yOff, at, mats, batch, col, inst, posts);
     return;
   }
 
@@ -378,9 +345,12 @@ function buildRoad(r: Road, mats: CityMaterials, batch: (m: THREE.Material) => B
     const median = r.oneway && side === -1;
     const m = batch(median ? mats.median : mats.sidewalk);
     const k = batch(mats.kerb);
+    // Narrow (or end) the strip where a roughly parallel carriageway crowds it — merges, slip roads.
+    const ws = pts.map((p, i) => Math.min(w, sideRoom(p[0], p[1], p[2], fr[i].n[0] * side, fr[i].n[1] * side, hw, r.id)));
     for (let i = 0; i < pts.length - 1; i++) {
+      if (ws[i] < 0.3 && ws[i + 1] < 0.3) continue;
       const i0 = at(i, side * hw, KERB - yOff), i1 = at(i + 1, side * hw, KERB - yOff);
-      const o0 = at(i, side * (hw + w), KERB - yOff), o1 = at(i + 1, side * (hw + w), KERB - yOff);
+      const o0 = at(i, side * (hw + ws[i]), KERB - yOff), o1 = at(i + 1, side * (hw + ws[i + 1]), KERB - yOff);
       const g0 = at(i, side * hw, 0.0), g1 = at(i + 1, side * hw, 0.0);
       const uv = (p: V3): [number, number] => [p[0] / 3, -p[2] / 3];
       if (side === 1) { m.quad(o0, i0, i1, o1, uv(o0), uv(i0), uv(i1), uv(o1)); col.quad(o0, i0, i1, o1); }
@@ -410,6 +380,7 @@ function buildRoad(r: Road, mats: CityMaterials, batch: (m: THREE.Material) => B
       const nx = Math.cos(yaw), nz = Math.sin(yaw); // right-hand normal of the heading
       const off = hw + Math.max(0.6, r.walkL * 0.8);
       const px = x - nx * off, pz = z - nz * off; // left side (kerbside)
+      if (underDeck(px, pz, 9.5)) return; // a flyover passes above: no pole poking through its deck
       inst.add(hash01(Math.floor(s), r.id % 1000) < 0.12 ? 'poleTransformer' : 'pole', px, 0, pz, -yaw);
       posts.push([px, pz, 0.17, 9]);
       wirePoles.push({ x: px, z: pz, road: r.id, s });
@@ -424,6 +395,7 @@ function buildRoad(r: Road, mats: CityMaterials, batch: (m: THREE.Material) => B
       const px = x - nx * off, pz = z - nz * off;
       // Arm reaches over the carriageway: to the right from the kerbside, to the left from the median.
       const armYaw = onMedian ? yaw - Math.PI / 2 : yaw + Math.PI / 2;
+      if (underDeck(px, pz, 9.5)) return;
       inst.add('lamp', px, 0, pz, -armYaw);
       posts.push([px, pz, 0.13, 9]);
     });
@@ -432,10 +404,172 @@ function buildRoad(r: Road, mats: CityMaterials, batch: (m: THREE.Material) => B
 
 type WirePole = { x: number; z: number; road: number; s: number };
 
-function instPillar(inst: Instances, x: number, z: number, h: number, yaw: number) {
-  // Pillar geometry is 1 m tall with a cap; scale vertically.
-  inst.addMatrix('pillar', new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -yaw, 0)), new THREE.Vector3(1, h, 1)));
+/** Ground motor-road segments of the tile being built: [ax, az, bx, bz, y, halfWidth, id, dirX, dirZ]. */
+let motorSegs: number[][] = [];
+function motorIndex(t: TileData) {
+  const out: number[][] = [];
+  for (const r of t.roads) {
+    if (PED.has(r.kind) || r.tunnel) continue;
+    for (let k = 3; k < r.pts.length; k += 3) {
+      const ax = r.pts[k - 3], az = r.pts[k - 1], bx = r.pts[k], bz = r.pts[k + 2];
+      const L = Math.hypot(bx - ax, bz - az) || 1;
+      out.push([ax, az, bx, bz, (r.pts[k - 2] + r.pts[k + 1]) / 2, r.width / 2, r.id, (bx - ax) / L, (bz - az) / L]);
+    }
+  }
+  return out;
 }
+/** Free width beside a road at (x, z) toward normal (nx, nz) before a parallel carriageway's edge (Infinity if none). */
+function sideRoom(x: number, y: number, z: number, nx: number, nz: number, hw: number, selfId: number) {
+  let room = Infinity;
+  const dirX = -nz, dirZ = nx; // along-road direction (either sense)
+  for (const [ax, az, bx, bz, sy, ohw, id, dx, dz] of motorSegs) {
+    if (id === selfId || Math.abs(sy - y) > 1.5) continue;
+    if (Math.abs(dx * dirX + dz * dirZ) < 0.8) continue; // only near-parallel roads (crossings are junctions' job)
+    const ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2));
+    const qx = ax + ex * t - x, qz = az + ez * t - z;
+    const side = qx * nx + qz * nz;
+    if (side <= 0) continue; // other road is on the opposite side
+    const d = Math.hypot(qx, qz);
+    if (d > hw + ohw + 12) continue;
+    room = Math.min(room, Math.max(0, d - hw - ohw));
+  }
+  return room;
+}
+
+/** Elevated deck segments of the tile being built (x0,z0,x1,z1,halfWidth,minDeckY), for "is a flyover above here?". */
+let overheadDecks: number[][] = [];
+function deckIndex(t: TileData) {
+  const out: number[][] = [];
+  for (const r of t.roads) {
+    if (!r.elevated) continue;
+    for (let k = 3; k < r.pts.length; k += 3) {
+      const y = Math.min(r.pts[k - 2], r.pts[k + 1]);
+      if (y > 2.5) out.push([r.pts[k - 3], r.pts[k - 1], r.pts[k], r.pts[k + 2], r.width / 2 + 1.2, y]);
+    }
+  }
+  return out;
+}
+/** True if a deck lower than `h` (+ girder) passes over (x, z). */
+function underDeck(x: number, z: number, h: number) {
+  for (const [ax, az, bx, bz, hw, y] of overheadDecks) {
+    if (y - 2.6 > h) continue; // deck (minus girder) is higher than the object
+    const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    if (Math.hypot(x - ax - dx * t, z - az - dz * t) < hw) return true;
+  }
+  return false;
+}
+type Frames = ReturnType<typeof polylineFrames>;
+
+/**
+ * Flyover / expressway deck as a real cross-section extruded along the road (Dhaka Elevated Expressway style):
+ * New-Jersey barrier with delineators, cantilevered fascia with drip groove and grime, darker box girder
+ * underneath, hammerhead piers (portal frames on wide decks), steel expansion joints over piers and lamp posts
+ * on the barrier. Low ramp sections become solid retaining walls down to the ground. All UVs are in metres.
+ */
+function buildElevatedDeck(r: Road, pts: V3[], fr: Frames, hw: number, ped: boolean, yOff: number,
+  at: (i: number, off: number, dy?: number) => V3, mats: CityMaterials, batch: (m: THREE.Material) => Batch,
+  col: ColliderSink, inst: Instances, posts: BuiltTile['posts']) {
+  const W = r.width;
+  const depth = ped ? 0.7 : THREE.MathUtils.clamp(1.4 + W * 0.04, 1.6, 2.4); // girder depth below road surface
+  const gw = ped ? hw * 0.6 : Math.max(1.6, hw * 0.45); // half-width of girder bottom
+  const webTop = ped ? hw * 0.7 : Math.max(gw + 0.4, hw * 0.72);
+  const barH = ped ? 1.1 : 1.05;
+  const outer = hw + (ped ? 0.15 : 0.52);
+  // Profile, from road edge outward/down to the centre line underneath: [offset, height above road surface, material, vScale].
+  type PP = [number, number];
+  const barrier: PP[] = ped
+    ? [[hw, 0], [hw, barH], [outer, barH]]
+    : [[hw, 0], [hw + 0.05, 0.08], [hw + 0.2, 0.33], [hw + 0.3, barH], [outer, barH]];
+  const fasciaBottom = ped ? -0.45 : -0.42;
+  const under: PP[] = [[outer, fasciaBottom], [outer - 0.2, fasciaBottom - 0.05], [webTop, fasciaBottom - 0.15], [gw, -depth], [0, -depth]];
+  const B = batch(mats.barrier), F = batch(mats.deckFascia), S = batch(mats.soffit);
+  const u = (i: number) => (r.d0 + fr[i].along);
+  const ground = (i: number) => -(pts[i][1] + yOff); // dy that reaches y = 0
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const u0 = u(i), u1 = u(i + 1);
+    const low = Math.min(pts[i][1], pts[i + 1][1]) - depth < 1.2; // ramp: wall down to the ground instead of girder
+    for (const side of [1, -1]) {
+      const strip = (mat: Batch, p: PP[], us: number, v: (k: number, acc: number) => number) => {
+        let acc = 0;
+        for (let k = 1; k < p.length; k++) {
+          const [oa, ya] = p[k - 1], [ob, yb] = p[k];
+          const len = Math.hypot(ob - oa, yb - ya);
+          const va = v(k - 1, acc), vb = v(k, acc + len);
+          acc += len;
+          const a0 = at(i, side * oa, ya), a1 = at(i + 1, side * oa, ya), b0 = at(i, side * ob, yb), b1 = at(i + 1, side * ob, yb);
+          mat.quad(a0, a1, b1, b0, [u0 / us, va], [u1 / us, va], [u1 / us, vb], [u0 / us, vb]);
+        }
+      };
+      strip(B, barrier, 6, (_k, acc) => acc / 1.4);
+      if (low) {
+        // Retaining wall: fascia band on top, then plain concrete to the ground.
+        const t0 = at(i, side * outer, barH), t1 = at(i + 1, side * outer, barH);
+        const m0 = at(i, side * outer, fasciaBottom), m1 = at(i + 1, side * outer, fasciaBottom);
+        const g0 = at(i, side * outer, ground(i)), g1 = at(i + 1, side * outer, ground(i + 1));
+        F.quad(t0, t1, m1, m0, [u0 / 8, 1], [u1 / 8, 1], [u1 / 8, 0], [u0 / 8, 0]);
+        batch(mats.pillar).quad(m0, m1, g1, g0, [u0 / 4, 0], [u1 / 4, 0], [u1 / 4, -m1[1] / 4], [u0 / 4, -m0[1] / 4]);
+        col.quad(m0, m1, g1, g0);
+      } else {
+        const t0 = at(i, side * outer, barH), t1 = at(i + 1, side * outer, barH);
+        const m0 = at(i, side * outer, fasciaBottom), m1 = at(i + 1, side * outer, fasciaBottom);
+        F.quad(t0, t1, m1, m0, [u0 / 8, 1], [u1 / 8, 1], [u1 / 8, 0], [u0 / 8, 0]);
+        strip(S, under, 4, (_k, acc) => acc / 4);
+      }
+      // Barrier inner face is the wall the bus hits.
+      const c0 = at(i, side * (hw + 0.12)), c1 = at(i + 1, side * (hw + 0.12));
+      col.quad(c0, c1, at(i + 1, side * (hw + 0.12), barH), at(i, side * (hw + 0.12), barH));
+    }
+  }
+  if (ped) return;
+
+  // Stations along the deck at fixed global spacing (tiles agree on phase).
+  const total = fr[fr.length - 1].along;
+  const along = (spacing: number, phase: number, fn: (x: number, y: number, z: number, yaw: number, nx: number, nz: number, s: number) => void) => {
+    const first = (spacing - (((r.d0 + phase) % spacing) + spacing) % spacing) % spacing;
+    for (let s = first; s < total; s += spacing) {
+      let i = 0;
+      while (i < fr.length - 2 && fr[i + 1].along < s) i++;
+      const seg = fr[i + 1].along - fr[i].along || 1;
+      const k = (s - fr[i].along) / seg;
+      const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k, z = pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k;
+      fn(x, y, z, Math.atan2(pts[i + 1][0] - pts[i][0], -(pts[i + 1][2] - pts[i][2])), fr[i].n[0], fr[i].n[1], r.d0 + s);
+    }
+  };
+  // Piers (hammerhead; portal with two columns on wide decks) + expansion joint above each.
+  const J = batch(mats.joint);
+  along(30, 0, (x, y, z, yaw, nx, nz) => {
+    const capY = y - depth - 0.7; // pierCap geometry spans −0.9…+0.7 around its origin
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -yaw, 0));
+    // Expansion joint: dark steel strip across the carriageway.
+    const tx = -nz, tz = nx; // along-road direction
+    const jy = y + yOff + 0.004, jw = 0.18;
+    J.quad([x + nx * hw - tx * jw, jy, z + nz * hw - tz * jw], [x - nx * hw - tx * jw, jy, z - nz * hw - tz * jw],
+      [x - nx * hw + tx * jw, jy, z - nz * hw + tz * jw], [x + nx * hw + tx * jw, jy, z + nz * hw + tz * jw], [0, 0], [1, 0], [1, 1], [0, 1]);
+    if (capY - 0.9 < 1.5) return; // ramp sits on its retaining walls
+    const portal = W > 15;
+    const capW = portal ? 2 * hw + 0.6 : 2 * webTop + 0.8;
+    inst.addMatrix('pierCap', new THREE.Matrix4().compose(new THREE.Vector3(x, capY, z), q, new THREE.Vector3(capW / 9.4, 1, 1)));
+    const cs = THREE.MathUtils.clamp(W / 12, 0.75, 1.15);
+    for (const o of portal ? [-hw * 0.55, hw * 0.55] : [0]) {
+      const px = x + nx * o, pz = z + nz * o;
+      inst.addMatrix('pierColumn', new THREE.Matrix4().compose(new THREE.Vector3(px, 0, pz), q, new THREE.Vector3(cs, capY - 0.9, cs)));
+      posts.push([px, pz, 1.2 * cs, capY]);
+    }
+  });
+  // Lamp posts standing on the barrier, arm over the carriageway; both sides on two-way decks (staggered).
+  along(36, 9, (x, y, z, yaw, _nx, _nz, s) => {
+    const left = r.oneway || Math.floor(s / 36) % 2 === 0;
+    const rx = Math.cos(yaw), rz = Math.sin(yaw); // right-hand normal (same convention as ground lamps)
+    const off = hw + 0.35;
+    const px = left ? x - rx * off : x + rx * off, pz = left ? z - rz * off : z + rz * off;
+    const armYaw = left ? yaw + Math.PI / 2 : yaw - Math.PI / 2; // arm reaches over the carriageway
+    inst.add('lamp', px, y + yOff + barH, pz, -armYaw, 0.85);
+  });
+}
+
 
 function buildWires(t: TileData, group: THREE.Group, mats: CityMaterials, poles: WirePole[]) {
   if (poles.length < 2) return;

@@ -210,6 +210,50 @@ function concreteTexture(base: string, seed: number) {
   }, seed);
 }
 
+/** Expressway deck edge (fascia): smooth precast panels, drip groove, rain/soot streaks below joints. 1 tex = 8 m × 2 m. */
+function expresswayFasciaTexture() {
+  return canvas(512, 128, (ctx, r) => {
+    ctx.fillStyle = '#bdb9b0';
+    ctx.fillRect(0, 0, 512, 128);
+    speckle(ctx, r, 512, 128, 3000, 140, 50, 0.22, 2);
+    // Panel joints every 4 m with dark seepage streaks running down from them.
+    for (let x = 0; x <= 512; x += 256) {
+      ctx.fillStyle = 'rgba(55,52,47,0.55)'; ctx.fillRect(x - 1, 0, 3, 128);
+      const g = ctx.createLinearGradient(0, 0, 0, 128);
+      g.addColorStop(0, 'rgba(45,42,38,0.35)'); g.addColorStop(1, 'rgba(45,42,38,0.05)');
+      ctx.fillStyle = g; ctx.fillRect(x - 10 + r() * 8, 20, 14 + r() * 10, 108);
+    }
+    // Random soot / rain streaks from the top edge (Dhaka monsoon grime).
+    for (let i = 0; i < 70; i++) {
+      const g = ctx.createLinearGradient(0, 0, 0, 128);
+      g.addColorStop(0, `rgba(40,38,34,${0.12 + r() * 0.25})`); g.addColorStop(1, 'rgba(40,38,34,0)');
+      ctx.fillStyle = g; ctx.fillRect(r() * 512, 0, 1 + r() * 5, 30 + r() * 98);
+    }
+    // Drip groove + darker band near the bottom edge.
+    ctx.fillStyle = 'rgba(60,58,54,0.6)'; ctx.fillRect(0, 108, 512, 3);
+    ctx.fillStyle = 'rgba(70,66,60,0.35)'; ctx.fillRect(0, 111, 512, 17);
+  }, 98);
+}
+
+/** New-Jersey barrier: lighter cast concrete, horizontal formwork lines, scuffed base. 1 tex = 6 m × 1.4 m. */
+function barrierTexture() {
+  return canvas(512, 128, (ctx, r) => {
+    ctx.fillStyle = '#cfcbc2';
+    ctx.fillRect(0, 0, 512, 128);
+    speckle(ctx, r, 512, 128, 3500, 170, 45, 0.2, 2);
+    ctx.fillStyle = 'rgba(70,66,60,0.25)';
+    ctx.fillRect(0, 40, 512, 2); ctx.fillRect(0, 86, 512, 2);
+    for (let x = 0; x < 512; x += 170) ctx.fillRect(x, 0, 2, 128); // 2 m cast segments
+    // Tyre scuffs & road grime at the base.
+    const g = ctx.createLinearGradient(0, 128, 0, 70);
+    g.addColorStop(0, 'rgba(35,33,30,0.55)'); g.addColorStop(1, 'rgba(35,33,30,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 70, 512, 58);
+    for (let i = 0; i < 25; i++) { ctx.fillStyle = `rgba(25,25,25,${0.15 + r() * 0.3})`; ctx.fillRect(r() * 512, 95 + r() * 25, 10 + r() * 50, 2 + r() * 3); }
+    // Yellow/black reflective delineator strip on top every 2 m.
+    for (let x = 30; x < 512; x += 170) { ctx.fillStyle = '#f2c200'; ctx.fillRect(x, 4, 18, 8); }
+  }, 99);
+}
+
 /** MRT-6 parapet / fascia: light concrete panels with a dark band. */
 function fasciaTexture() {
   return canvas(512, 128, (ctx, r) => {
@@ -278,6 +322,10 @@ export class CityMaterials {
   readonly footway: THREE.MeshStandardMaterial;
   readonly deck: THREE.MeshStandardMaterial;
   readonly pillar: THREE.MeshStandardMaterial;
+  readonly barrier: THREE.MeshStandardMaterial;
+  readonly deckFascia: THREE.MeshStandardMaterial;
+  readonly soffit: THREE.MeshStandardMaterial;
+  readonly joint: THREE.MeshStandardMaterial;
   readonly ground: THREE.MeshStandardMaterial;
   readonly roof: THREE.MeshStandardMaterial;
   readonly tin: THREE.MeshStandardMaterial;
@@ -309,7 +357,12 @@ export class CityMaterials {
     this.kerb = std({ color: '#c9c4b8', side: THREE.DoubleSide });
     this.footway = std({ map: pavingTexture('#a3826a', 73) });
     this.deck = std({ map: concreteTexture('#a39f97', 96), side: THREE.DoubleSide });
-    this.pillar = std({ map: concreteTexture('#9c9890', 97) });
+    this.pillar = std({ map: concreteTexture('#a8a39a', 97) });
+    this.barrier = std({ map: barrierTexture(), side: THREE.DoubleSide, roughness: 0.85 });
+    this.deckFascia = std({ map: expresswayFasciaTexture(), side: THREE.DoubleSide });
+    this.soffit = std({ map: concreteTexture('#85817a', 100), side: THREE.DoubleSide, roughness: 0.95 });
+    this.joint = std({ color: '#2c2d2f', metalness: 0.6, roughness: 0.45 });
+    for (const m of [this.deck, this.pillar, this.barrier, this.deckFascia, this.soffit]) m.map!.wrapS = m.map!.wrapT = THREE.RepeatWrapping;
     const dirt = dirtTexture();
     this.ground = std({ map: dirt });
     this.roof = std({ color: '#8d877c' });

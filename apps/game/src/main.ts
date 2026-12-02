@@ -26,6 +26,13 @@ async function signIn(): Promise<User | null> {
 
 async function boot() {
   const game = await Game.create(canvas, ui);
+  // Dev-only map QA mode (tools/mapqa-shots.mjs): no login/menu/HUD, exposes window.__qa.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('qa')) {
+    ui.style.display = 'none';
+    await game.loadWorld('city', undefined, false);
+    (window as unknown as { __qa: unknown }).__qa = { goto: (x: number, z: number, view: 'top' | 'street' | 'deck', yaw?: number) => game.qaGoto(x, z, view, yaw) };
+    return;
+  }
   // Start loading Dhaka right away: it becomes the backdrop of the login screen.
   const cityReady = game.loadWorld('city', 'farmgate', false);
   if (supabase) {

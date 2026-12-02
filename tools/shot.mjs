@@ -10,7 +10,7 @@ const exe = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ].find(existsSync);
 
-const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
@@ -42,7 +42,7 @@ await page.waitForTimeout(800);
 await page.screenshot({ path: `${out}/02-parked.png` });
 const hold = async (key, ms) => { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); };
 await page.keyboard.press('KeyP');
-await page.keyboard.press('F3');
+if (!process.env.NODEBUG) await page.keyboard.press('F3');
 await hold('KeyW', 5000);
 await page.screenshot({ path: `${out}/03-driving.png` });
 await page.keyboard.down('KeyW');

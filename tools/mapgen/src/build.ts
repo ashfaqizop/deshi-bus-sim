@@ -16,6 +16,8 @@ import { SegmentGrid, buildNetwork, closestOnSegment, solveHeights, type RoadWay
 import {
   type OsmData, type OsmElement, type Tags, assembleRings, centroid, indexOsm, isClosed, pointInRing, r1, ringXZ, signedArea, wayCoords,
 } from './osm.ts';
+import { filletCorners, fitWidths } from './fit.ts';
+import { infill } from './infill.ts';
 import { clipRing, ringTiles, splitPolyline, tileId, tileOf } from './tiles.ts';
 
 const REGION = process.env.REGION ?? 'dhaka-core';
@@ -70,22 +72,42 @@ for (const w of d.ways.values()) {
   const layer = parseNum(t.layer) ?? 0;
   const lw = laneWidth(kind, t, oneway);
   const sw = sidewalks(kind, t, oneway, bridge || layer >= 1);
+  // service=driveway/parking_aisle/alley…: a minor surface, not a street.
+  const MINOR_W: Record<string, number> = { driveway: 3.0, parking_aisle: 4.2, alley: 3.2, 'drive-through': 3.2, emergency_access: 3.2 };
+  const minor = kind === 'service' && t.service !== undefined && MINOR_W[t.service] !== undefined;
+  if (minor) { if (!t.width) lw.width = MINOR_W[t.service!]; lw.lanes = 1; sw.walkL = sw.walkR = 0; }
   roads.push({
     id: w.id, kind, tags: t, ids, xz, oneway,
     lanes: ov.lanes ?? lw.lanes, width: ov.width ?? lw.width,
     walkL: ov.walkL ?? sw.walkL, walkR: ov.walkR ?? sw.walkR,
     link: isLink(t), bridge: ov.elevated ?? bridge, tunnel: !!t.tunnel && t.tunnel !== 'no', layer,
-    ...names(t), surface: t.surface,
+    ...names(t), surface: t.surface, minor: minor || undefined,
   });
   roadWayIds.add(w.id);
 }
 report.roads = roads.length;
+// Fit lane widths to the space buildings actually leave (needs footprints before the network is built).
+{
+  const rings: [number, number][][] = [];
+  for (const w of d.ways.values()) {
+    const t = w.tags ?? {};
+    if (!t.building || t.building === 'no' || !isClosed(w) || (parseNum(t['min_height']) ?? 0) > 3 || t['building'] === 'roof') continue;
+    const r = ringXZ(d, w.nodes);
+    if (r.length >= 3) rings.push(r);
+  }
+  const locked = new Set(Object.entries(cur.ways).filter(([, o]) => o.width !== undefined || o.walkL !== undefined || o.walkR !== undefined).map(([id]) => Number(id)));
+  const fs = fitWidths(roads, rings, locked);
+  (report as Record<string, unknown>).widthFit = fs;
+  console.log(`width fit: open ${fs.open}, fits ${fs.fits}, shifted ${fs.shifted} (avg ${(fs.shiftSum / Math.max(1, fs.shifted)).toFixed(1)} m); ${fs.narrowed}/${fs.checked} roads narrowed (avg ${(fs.widthBefore / Math.max(1, fs.narrowed)).toFixed(1)} → ${(fs.widthAfter / Math.max(1, fs.narrowed)).toFixed(1)} m), ${fs.walksDropped} lost footpaths`);
+}
 const signalNodes = new Set<number>();
 for (const n of d.nodes.values()) if (n.tags?.highway === 'traffic_signals' || n.tags?.crossing === 'traffic_signals') signalNodes.add(n.id);
 const heights = solveHeights(roads);
 const net = buildNetwork(roads, heights, signalNodes);
 for (const p of net.pieces) {
-  for (const part of splitPolyline(p.pts, TILE, p.d0)) {
+  const w0 = p.way;
+  const smooth = /footway|path|cycleway|steps/.test(w0.kind) ? p.pts : filletCorners(p.pts, w0.width);
+  for (const part of splitPolyline(smooth, TILE, p.d0)) {
     const w = p.way;
     const road: Road = {
       id: w.id, kind: w.kind, pts: part.pts.flatMap(([x, y, z]) => [r1(x), r1(y), r1(z)]), d0: r1(part.d0),
@@ -95,6 +117,7 @@ for (const p of net.pieces) {
     if (w.name) road.name = w.name;
     if (w.nameBn) road.nameBn = w.nameBn;
     if (w.surface) road.surface = w.surface;
+    if (w.minor) road.minor = true;
     tile(part.i, part.j).roads.push(road);
     report.roadPieces++;
   }
@@ -164,8 +187,28 @@ for (const p of pending) {
   if (p.part) { report.buildingParts++; continue; }
   if (partCentroids.length && partCentroids.some((c) => pointInRing(c, p.ring))) { skip('building: outline replaced by parts'); p.b.height = -1; }
 }
+// Small footprints that a street centreline runs through are mis-traced (OSM imagery offset): a gully does not
+// pass through a house. Drop them (< 400 m²); bigger ones may genuinely bridge a road, so they stay.
+const ROADISH = /footway|path|cycleway|steps|pedestrian/;
+function crossedByRoad(ring: [number, number][]): boolean {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, rad = Math.hypot(x1 - x0, z1 - z0) / 2 + 1;
+  for (const s of roadGrid.query(cx, cz, rad)) {
+    const r = s.item;
+    if (ROADISH.test(r.kind) || r.bridge || r.layer >= 1 || r.tunnel || r.tags.covered === 'yes') continue;
+    const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+    let inside = 0;
+    for (let t = 0; t <= L; t += 1) {
+      const k = L ? t / L : 0;
+      if (pointInRing([s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k], ring) && ++inside >= 3) return true;
+    }
+  }
+  return false;
+}
 for (const p of pending) {
   if (p.b.height < 0) continue;
+  if (!p.part && p.b.minHeight <= 3 && Math.abs(signedArea(p.ring)) < 400 && !cur.buildings[p.b.id] && crossedByRoad(p.ring)) { skip('building: street runs through it (mis-traced)'); continue; }
   const [cx, cz] = centroid(p.ring);
   const [i, j] = tileOf(cx, cz, TILE);
   tile(i, j).buildings.push(p.b);
@@ -376,6 +419,23 @@ function bestSpawnRoad(p: [number, number], heading: number) {
     if (!best || score < best.score) best = { q: c.q, dist: c.dist, a: s.a, b: s.b, road: r, score };
   }
   return best ?? nearestRoad(p, 60, true);
+}
+
+// ---------------- infill (Phase C) ----------------
+if (process.env.NO_INFILL !== '1') {
+  const bb = REGIONS[REGION] as unknown as { bbox: { south: number; west: number; north: number; east: number } };
+  const [bx0, bz1] = proj.toLocal(bb.bbox.south, bb.bbox.west), [bx1, bz0] = proj.toLocal(bb.bbox.north, bb.bbox.east);
+  const st = infill(tiles, { x0: bx0, z0: bz0, x1: bx1, z1: bz1 }, TILE, (ring, kind, id) => {
+    if (signedArea(ring) < 0) ring = ring.reverse();
+    for (const [i, j] of ringTiles(ring, TILE)) {
+      const x0 = i * TILE, z0 = j * TILE;
+      const c = clipRing(ring, x0, z0, x0 + TILE, z0 + TILE);
+      if (c.length < 3 || Math.abs(signedArea(c)) < 1 || !tiles.has(tileId(i, j))) continue;
+      tile(i, j).areas.push({ id, kind, outer: flat2(c), order: Math.round(areaPriority(kind) * 1e9 - 1e6) });
+    }
+  });
+  (report as Record<string, unknown>).infill = st;
+  console.log(`infill: ${st.buildings} buildings, ${st.trees} trees, ${st.deckStrips} under-deck strips; free ground ${st.freeBefore} → ${st.freeAfter} ha`);
 }
 
 // ---------------- write ----------------

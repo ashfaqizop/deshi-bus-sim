@@ -1,0 +1,554 @@
+[
+ {
+  "id": 1,
+  "item": "Intercity AC bus (Scania/Hyundai/Volvo style)",
+  "variations": 6,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": "Intercity Race"
+ },
+ {
+  "id": 2,
+  "item": "Intercity non-AC bus (Hino 1J style)",
+  "variations": 8,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": "Intercity Race"
+ },
+ {
+  "id": 3,
+  "item": "Dhaka city local bus (Ashok Leyland/Tata style)",
+  "variations": 10,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "AI traffic; liveries via our livery painter"
+ },
+ {
+  "id": 4,
+  "item": "BRTC double-decker bus",
+  "variations": 3,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 5,
+  "item": "BRTC articulated bus",
+  "variations": 2,
+  "method": "ai3d",
+  "priority": "v1",
+  "notes": ""
+ },
+ {
+  "id": 6,
+  "item": "Coaster / mini tourist bus",
+  "variations": 4,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 7,
+  "item": "Pedal rickshaw (hood up / hood down)",
+  "variations": 12,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "variations = rickshaw-art panels (SDXL textures)"
+ },
+ {
+  "id": 8,
+  "item": "Battery auto (easy bike / tomtom)",
+  "variations": 8,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 9,
+  "item": "CNG auto-rickshaw (green Dhaka, yellow/grey regional)",
+  "variations": 6,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "pilot"
+ },
+ {
+  "id": 10,
+  "item": "Leguna / human hauler",
+  "variations": 7,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 11,
+  "item": "Nosimon / Karimon / Votvoti",
+  "variations": 5,
+  "method": "ai3d",
+  "priority": "later",
+  "notes": "rural roads"
+ },
+ {
+  "id": 12,
+  "item": "Covered van / cargo truck (Tata/Bedford style, painted)",
+  "variations": 8,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "truck-art liveries via textures"
+ },
+ {
+  "id": 13,
+  "item": "Open-bed brick/sand truck",
+  "variations": 5,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 14,
+  "item": "Pickup van (Tata Ace/Mahindra style)",
+  "variations": 6,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 15,
+  "item": "Private sedan (Premio/Allion/Corolla style)",
+  "variations": 8,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "colour variants"
+ },
+ {
+  "id": 16,
+  "item": "SUV / microbus (Noah/Hiace/Prado style)",
+  "variations": 6,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 17,
+  "item": "Commuter motorcycle 100–150cc",
+  "variations": 10,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "+ rider character"
+ },
+ {
+  "id": 18,
+  "item": "Bicycle (delivery & commuter)",
+  "variations": 5,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 19,
+  "item": "Ambulance / police pickup / fire truck",
+  "variations": 4,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": "from my list"
+ },
+ {
+  "id": 20,
+  "item": "Traffic police box",
+  "variations": 3,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 21,
+  "item": "Road divider (concrete & metal)",
+  "variations": 4,
+  "method": "proc",
+  "priority": "m3",
+  "notes": "already partly in city tiles"
+ },
+ {
+  "id": 22,
+  "item": "Highway toll plaza booth",
+  "variations": 2,
+  "method": "ai3d",
+  "priority": "later",
+  "notes": "expressway"
+ },
+ {
+  "id": 23,
+  "item": "Bus counter / ticket kiosk",
+  "variations": 6,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": "seating-service routes"
+ },
+ {
+  "id": 24,
+  "item": "Passenger bus shed / waiting shelter",
+  "variations": 4,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "replaces current procedural shelter"
+ },
+ {
+  "id": 25,
+  "item": "Foot overbridge",
+  "variations": 3,
+  "method": "proc",
+  "priority": "m3",
+  "notes": "from OSM footbridges"
+ },
+ {
+  "id": 26,
+  "item": "Flyover / expressway pillars & ramps",
+  "variations": 5,
+  "method": "proc",
+  "priority": "done",
+  "notes": "M2 viaduct/flyover code"
+ },
+ {
+  "id": 27,
+  "item": "Padma/Jamuna-style truss bridge section",
+  "variations": 2,
+  "method": "proc",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 28,
+  "item": "Ferry ghat / Ro-Ro ferry vessel",
+  "variations": 2,
+  "method": "ai3d",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 29,
+  "item": "CNG refuelling & petrol pump station",
+  "variations": 3,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": "fuel gameplay"
+ },
+ {
+  "id": 30,
+  "item": "Highway hotel / resting point",
+  "variations": 4,
+  "method": "ai3d",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 31,
+  "item": "Roadside tong (tea stall)",
+  "variations": 8,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": "pilot"
+ },
+ {
+  "id": 32,
+  "item": "Fruit & street-food cart (van)",
+  "variations": 10,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 33,
+  "item": "Tin-shed market / bazaar shop",
+  "variations": 12,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 34,
+  "item": "Multi-storey residential & commercial building",
+  "variations": 15,
+  "method": "proc+tex",
+  "priority": "m4-6",
+  "notes": "OSM footprints + SDXL facade textures; a few hero buildings ai3d"
+ },
+ {
+  "id": 35,
+  "item": "Mosque with minaret",
+  "variations": 4,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 36,
+  "item": "Garment factory building",
+  "variations": 3,
+  "method": "proc+tex",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 37,
+  "item": "Electric pole with tangled wires",
+  "variations": 6,
+  "method": "proc",
+  "priority": "done",
+  "notes": "M2; add transformer/bundle variants"
+ },
+ {
+  "id": 38,
+  "item": "Street light (sodium yellow & LED white)",
+  "variations": 4,
+  "method": "proc",
+  "priority": "m4-6",
+  "notes": "night lighting"
+ },
+ {
+  "id": 39,
+  "item": "Overhead signboard / gantry",
+  "variations": 5,
+  "method": "proc+tex",
+  "priority": "m4-6",
+  "notes": "Bangla road signs as textures"
+ },
+ {
+  "id": 40,
+  "item": "Traffic signal + countdown timer",
+  "variations": 3,
+  "method": "proc",
+  "priority": "m3",
+  "notes": "working signals"
+ },
+ {
+  "id": 41,
+  "item": "Speed breaker / rumble strips",
+  "variations": 4,
+  "method": "proc",
+  "priority": "done",
+  "notes": "M2 bumps; add rumble strips"
+ },
+ {
+  "id": 42,
+  "item": "Pothole & waterlogged asphalt decal",
+  "variations": 10,
+  "method": "tex",
+  "priority": "m4-6",
+  "notes": "monsoon"
+ },
+ {
+  "id": 43,
+  "item": "Manhole cover (open & closed)",
+  "variations": 3,
+  "method": "tex",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 44,
+  "item": "Roadside open drain / culvert",
+  "variations": 4,
+  "method": "proc+tex",
+  "priority": "v1",
+  "notes": ""
+ },
+ {
+  "id": 45,
+  "item": "Brick & sand pile",
+  "variations": 5,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 46,
+  "item": "Bamboo scaffolding",
+  "variations": 4,
+  "method": "proc",
+  "priority": "v1",
+  "notes": ""
+ },
+ {
+  "id": 47,
+  "item": "Traffic cone & police barrier",
+  "variations": 4,
+  "method": "ai3d",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 48,
+  "item": "Highway milestone / km post",
+  "variations": 3,
+  "method": "proc+tex",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 49,
+  "item": "Political/commercial wall poster & graffiti",
+  "variations": 15,
+  "method": "tex",
+  "priority": "v1",
+  "notes": "fictional parties/brands only"
+ },
+ {
+  "id": 50,
+  "item": "Overhead street banner & festoon",
+  "variations": 8,
+  "method": "tex",
+  "priority": "v1",
+  "notes": ""
+ },
+ {
+  "id": 51,
+  "item": "Large commercial billboard",
+  "variations": 8,
+  "method": "tex",
+  "priority": "m4-6",
+  "notes": "fictional ads in Bangla"
+ },
+ {
+  "id": 52,
+  "item": "Garbage dumpster & trash pile",
+  "variations": 5,
+  "method": "ai3d",
+  "priority": "v1",
+  "notes": ""
+ },
+ {
+  "id": 53,
+  "item": "Bus helper / conductor",
+  "variations": 6,
+  "method": "ai3d-rig",
+  "priority": "m3",
+  "notes": "hangs on door, shouts stops"
+ },
+ {
+  "id": 54,
+  "item": "Traffic police & highway police",
+  "variations": 4,
+  "method": "ai3d-rig",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 55,
+  "item": "Male passenger (panjabi, shirt, t-shirt, lungi)",
+  "variations": 12,
+  "method": "ai3d-rig",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 56,
+  "item": "Female passenger (saree, salwar kameez, burqa)",
+  "variations": 12,
+  "method": "ai3d-rig",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 57,
+  "item": "Street hawker (water/snacks seller in bus)",
+  "variations": 5,
+  "method": "ai3d-rig",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 58,
+  "item": "Pedestrian crossing road (jaywalking)",
+  "variations": 10,
+  "method": "ai3d-rig",
+  "priority": "m3",
+  "notes": "uses passenger models + anims"
+ },
+ {
+  "id": 59,
+  "item": "Rickshaw puller / CNG driver / bus driver",
+  "variations": 6,
+  "method": "ai3d-rig",
+  "priority": "m3",
+  "notes": "from my list"
+ },
+ {
+  "id": 60,
+  "item": "Stray dog & goat",
+  "variations": 4,
+  "method": "ai3d-rig",
+  "priority": "m4-6",
+  "notes": "quadruped rig"
+ },
+ {
+  "id": 61,
+  "item": "Cow / cattle",
+  "variations": 4,
+  "method": "ai3d-rig",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 62,
+  "item": "Banyan tree (bot gach)",
+  "variations": 3,
+  "method": "proc+tex",
+  "priority": "m4-6",
+  "notes": "AI meshes are poor at foliage → procedural trees + SDXL leaf/bark"
+ },
+ {
+  "id": 63,
+  "item": "Rain tree / koroi (canopy)",
+  "variations": 5,
+  "method": "proc+tex",
+  "priority": "m3",
+  "notes": ""
+ },
+ {
+  "id": 64,
+  "item": "Coconut & betel-nut tree",
+  "variations": 5,
+  "method": "proc+tex",
+  "priority": "m4-6",
+  "notes": ""
+ },
+ {
+  "id": 65,
+  "item": "Banana plant cluster",
+  "variations": 4,
+  "method": "proc+tex",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 66,
+  "item": "Paddy / jute field terrain patch",
+  "variations": 4,
+  "method": "tex",
+  "priority": "later",
+  "notes": ""
+ },
+ {
+  "id": 67,
+  "item": "Crows & pigeons",
+  "variations": 3,
+  "method": "ai3d",
+  "priority": "v1",
+  "notes": "from my list"
+ },
+ {
+  "id": 68,
+  "item": "MRT-6 metro train",
+  "variations": 1,
+  "method": "ai3d",
+  "priority": "m4-6",
+  "notes": "from my list"
+ },
+ {
+  "id": 69,
+  "item": "Bus interior parts (seats, dashboard, cabin decorations)",
+  "variations": 6,
+  "method": "ai3d",
+  "priority": "v1",
+  "notes": "from my list"
+ }
+]

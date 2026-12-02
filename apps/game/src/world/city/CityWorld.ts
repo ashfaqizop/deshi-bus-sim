@@ -81,7 +81,7 @@ export class CityWorld implements GameWorld {
       const list = near();
       const done = list.filter((t) => t.state === 'ready' || t.state === 'failed').length;
       onProgress?.(list.length ? done / list.length : 1);
-      if (list.length && done === list.length) break;
+      if (done === list.length) break; // also when no tile exists near (x, z) — outside the region
       this.pump(40);
       await new Promise((r) => setTimeout(r, 0));
     }
@@ -181,6 +181,12 @@ export class CityWorld implements GameWorld {
     t.colliders = [];
     if (t.built) disposeGroup(t.built.group);
     this.tiles.delete(t.id);
+  }
+
+  minimapTiles(): TileData[] {
+    const out: TileData[] = [];
+    for (const t of this.tiles.values()) if (t.data) out.push(t.data);
+    return out;
   }
 
   private loadedRoads() {

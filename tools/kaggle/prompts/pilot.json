@@ -1,0 +1,20 @@
+[
+  {
+    "name": "cng-auto-rickshaw",
+    "prompt": "green CNG auto-rickshaw from Dhaka Bangladesh, three-wheeler with green metal body, steel cage doors, black canvas roof, single front wheel, two rear wheels, small round headlight, slightly worn paint, realistic vehicle",
+    "negative": "yellow, tuk tuk from thailand, four wheels, open sides without cage",
+    "seeds": [11, 22, 33, 44, 55, 66]
+  },
+  {
+    "name": "cycle-rickshaw",
+    "prompt": "traditional Bangladeshi cycle rickshaw, colorful hand-painted rickshaw art on the back panel, folding hood with floral patterns, chrome decorations, red and blue tassels, passenger seat with cushion, bicycle front, two rear wheels, realistic vehicle",
+    "negative": "motor, engine, auto rickshaw, plain undecorated",
+    "seeds": [11, 22, 33, 44, 55, 66]
+  },
+  {
+    "name": "tea-stall",
+    "prompt": "small roadside tea stall from Dhaka Bangladesh, wooden kiosk with tin roof, aluminium kettle on a gas stove, glass jars of biscuits, hanging snack packets, wooden bench in front, slightly weathered, realistic",
+    "negative": "modern cafe, restaurant interior, coffee machine",
+    "seeds": [11, 22, 33, 44, 55, 66]
+  }
+]

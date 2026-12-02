@@ -1,6 +1,6 @@
 import { bnFixed, bnGear, bnMoney } from './bn';
 import type { Profile } from '../net/supabase';
-import { Minimap } from './Minimap';
+import { Minimap3D } from './Minimap3D';
 
 export interface HudState {
   speedKmh: number;
@@ -33,12 +33,14 @@ export class Hud {
   private toastTimer = 0;
   private roadEl: HTMLElement;
   private creditEl: HTMLElement;
-  readonly minimap: Minimap;
+  readonly minimap: Minimap3D;
+  private roadShown = '';
+  private roadTimer = 0;
   private startCb?: () => void;
 
   constructor(root: HTMLElement) {
     root.innerHTML = `
-      <div class="title-badge"><span class="logo">দেশী বাস সিম</span><span class="sub">পরীক্ষা মাঠ</span></div>
+      <div class="title-badge"><span class="logo">দেশী বাস সিম</span><span class="sub" id="worldname">পরীক্ষা মাঠ</span></div>
       <div class="top-right">
         <div class="profile panel hidden" id="profile"><span class="avatar">👤</span><b id="pname"></b><span class="money" id="pmoney"></span><button type="button" id="logout" title="লগআউট">লগআউট</button></div>
         <div class="panel status"><span id="cam"></span><span class="sep">•</span><span class="key">F1</span> সাহায্য <span class="sep">•</span><span class="key">F11</span> ফুলস্ক্রিন</div>
@@ -55,8 +57,7 @@ export class Hud {
           <span data-l="engine">ইঞ্জিন বন্ধ</span>
         </div>
       </div>
-      <div class="roadname hidden" id="roadname"></div>
-      <div class="map-corner" id="mapcorner"></div>
+      <div class="map-corner" id="mapcorner"><div class="roadname" id="roadname"></div></div>
       <div class="credit" id="credit"></div>
       <div class="toast hidden" id="toast"></div>
       <div class="debug panel hidden" id="debug"></div>
@@ -112,7 +113,7 @@ export class Hud {
     this.debugEl = $('debug');
     this.roadEl = $('roadname');
     this.creditEl = $('credit');
-    this.minimap = new Minimap($('mapcorner'));
+    this.minimap = new Minimap3D($('mapcorner'));
     this.segs = [...root.querySelectorAll<HTMLElement>('.rpm i')];
     root.querySelectorAll<HTMLElement>('.lamps span').forEach((el) => (this.lamps[el.dataset.l!] = el));
     $('start').addEventListener('click', () => { this.setHelp(false); this.startCb?.(); });
@@ -139,13 +140,23 @@ export class Hud {
     this.toastTimer = seconds;
   }
 
+  /** Show the current road tag again (e.g. when driving starts). */
+  flashRoadName() { const n = this.roadShown; this.roadShown = ''; this.setRoadName(n || null); }
+
+  /** Road-name tag above the minimap: slides in only when the road changes, fades after a few seconds. */
   setRoadName(name: string | null) {
-    this.roadEl.classList.toggle('hidden', !name);
-    if (name && this.roadEl.textContent !== name) this.roadEl.textContent = name;
+    if (!name || name === this.roadShown) return;
+    this.roadShown = name;
+    this.roadEl.textContent = name;
+    this.roadEl.classList.remove('show');
+    void this.roadEl.offsetWidth; // restart the transition
+    this.roadEl.classList.add('show');
+    this.roadTimer = 4.5;
   }
 
   setCredit(text: string) { this.creditEl.textContent = text; }
-  setMinimapVisible(v: boolean) { this.minimap.el.classList.toggle('hidden', !v); }
+  setWorldName(text: string) { this.helpEl.ownerDocument.getElementById('worldname')!.textContent = text; }
+  setMinimapVisible(v: boolean) { this.minimap.setVisible(v); }
 
   setDebug(text: string | null) {
     this.debugEl.classList.toggle('hidden', text === null);
@@ -165,6 +176,7 @@ export class Hud {
     this.lamps.engine.textContent = s.starting ? 'ইঞ্জিন চালু হচ্ছে…' : 'ইঞ্জিন বন্ধ';
     if (s.starting) this.lamps.engine.classList.add('on');
     this.camEl.textContent = `${s.camera} • ${DEVICE_NAMES[s.device] ?? s.device}`;
+    if (this.roadTimer > 0 && (this.roadTimer -= dt) <= 0) this.roadEl.classList.remove('show');
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
       if (this.toastTimer <= 0) this.toastEl.classList.add('hidden');

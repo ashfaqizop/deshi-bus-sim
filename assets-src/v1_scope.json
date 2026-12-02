@@ -1,0 +1,332 @@
+[
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Dhaka city local bus (Ashok Leyland / Tata style)",
+  "folder": "01-buses/dhaka-city-local-bus"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Local minibus",
+  "folder": "01-buses/local-minibus"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "BRTC double-decker bus (red)",
+  "folder": "01-buses/brtc-double-decker-bus"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "CNG auto-rickshaw — green (Dhaka)",
+  "folder": "02-three-wheelers/cng-auto-rickshaw-green"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Pedal rickshaw — hood up",
+  "folder": "02-three-wheelers/pedal-rickshaw-hood-up"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Pedal rickshaw — hood down",
+  "folder": "02-three-wheelers/pedal-rickshaw-hood-down"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Battery auto / easy bike / tomtom",
+  "folder": "02-three-wheelers/battery-auto-easy-bike-tomtom"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Leguna / human hauler",
+  "folder": "02-three-wheelers/leguna-human-hauler"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Commuter motorcycle 100–150cc",
+  "folder": "03-two-wheelers/commuter-motorcycle-100-150cc"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Bicycle — commuter",
+  "folder": "03-two-wheelers/bicycle-commuter"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Sedan (Premio / Allion / Corolla style)",
+  "folder": "04-cars-and-private-vehicles/sedan"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Microbus (Noah / Hiace style)",
+  "folder": "04-cars-and-private-vehicles/microbus"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "SUV (Prado / Pajero style)",
+  "folder": "04-cars-and-private-vehicles/suv"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Painted covered truck (Tata / Bedford style, truck art)",
+  "folder": "05-trucks-and-commercial/painted-covered-truck"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Pickup van (Tata Ace / Mahindra style)",
+  "folder": "05-trucks-and-commercial/pickup-van"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Ambulance (Hiace style)",
+  "folder": "06-emergency-and-government-vehicles/ambulance"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Police pickup (caged)",
+  "folder": "06-emergency-and-government-vehicles/police-pickup"
+ },
+ {
+  "group": "Vehicles (traffic + player bus)",
+  "name": "Dhaka Metro MRT-6 train (6 cars)",
+  "folder": "07-rail-and-water/dhaka-metro-mrt-6-train"
+ },
+ {
+  "group": "Characters",
+  "name": "Bus helper / conductor",
+  "folder": "08-characters-working/bus-helper-conductor"
+ },
+ {
+  "group": "Characters",
+  "name": "Bus driver",
+  "folder": "08-characters-working/bus-driver"
+ },
+ {
+  "group": "Characters",
+  "name": "Rickshaw puller",
+  "folder": "08-characters-working/rickshaw-puller"
+ },
+ {
+  "group": "Characters",
+  "name": "CNG / easy-bike driver",
+  "folder": "08-characters-working/cng-easy-bike-driver"
+ },
+ {
+  "group": "Characters",
+  "name": "Traffic police (white uniform)",
+  "folder": "08-characters-working/traffic-police"
+ },
+ {
+  "group": "Characters",
+  "name": "Man — panjabi & tupi",
+  "folder": "09-characters-passengers-and-pedestrians/man-panjabi-and-tupi"
+ },
+ {
+  "group": "Characters",
+  "name": "Man — shirt & trousers (office)",
+  "folder": "09-characters-passengers-and-pedestrians/man-shirt-and-trousers"
+ },
+ {
+  "group": "Characters",
+  "name": "Man — t-shirt & jeans",
+  "folder": "09-characters-passengers-and-pedestrians/man-t-shirt-and-jeans"
+ },
+ {
+  "group": "Characters",
+  "name": "Man — lungi & shirt / fotua",
+  "folder": "09-characters-passengers-and-pedestrians/man-lungi-and-shirt-fotua"
+ },
+ {
+  "group": "Characters",
+  "name": "Woman — saree",
+  "folder": "09-characters-passengers-and-pedestrians/woman-saree"
+ },
+ {
+  "group": "Characters",
+  "name": "Woman — salwar kameez & orna",
+  "folder": "09-characters-passengers-and-pedestrians/woman-salwar-kameez-and-orna"
+ },
+ {
+  "group": "Characters",
+  "name": "Woman — burqa / hijab",
+  "folder": "09-characters-passengers-and-pedestrians/woman-burqa-hijab"
+ },
+ {
+  "group": "Animals",
+  "name": "Stray dog",
+  "folder": "11-animals/stray-dog"
+ },
+ {
+  "group": "Street vendors",
+  "name": "Roadside tong (tea stall)",
+  "folder": "12-street-vendors-and-stalls/roadside-tong"
+ },
+ {
+  "group": "Street vendors",
+  "name": "Fruit cart / van",
+  "folder": "12-street-vendors-and-stalls/fruit-cart-van"
+ },
+ {
+  "group": "Street vendors",
+  "name": "Fuchka / chotpoti cart",
+  "folder": "12-street-vendors-and-stalls/fuchka-chotpoti-cart"
+ },
+ {
+  "group": "Building parts (facade detail)",
+  "name": "Rooftop water tank",
+  "folder": "14-building-parts-and-rooftops/rooftop-water-tank"
+ },
+ {
+  "group": "Building parts (facade detail)",
+  "name": "AC outdoor unit",
+  "folder": "14-building-parts-and-rooftops/ac-outdoor-unit"
+ },
+ {
+  "group": "Building parts (facade detail)",
+  "name": "Balcony & window grills",
+  "folder": "14-building-parts-and-rooftops/balcony-and-window-grills"
+ },
+ {
+  "group": "Building parts (facade detail)",
+  "name": "Shop rolling shutter",
+  "folder": "14-building-parts-and-rooftops/shop-rolling-shutter"
+ },
+ {
+  "group": "Landmarks on route",
+  "name": "Shapla Chattar (water-lily sculpture)",
+  "folder": "15-landmarks/shapla-chattar"
+ },
+ {
+  "group": "Landmarks on route",
+  "name": "Baitul Mukarram national mosque",
+  "folder": "15-landmarks/baitul-mukarram-national-mosque"
+ },
+ {
+  "group": "Landmarks on route",
+  "name": "Bashundhara City mall",
+  "folder": "15-landmarks/bashundhara-city-mall"
+ },
+ {
+  "group": "Gameplay locations",
+  "name": "Bus counter / ticket kiosk",
+  "folder": "16-gameplay-locations/bus-counter-ticket-kiosk"
+ },
+ {
+  "group": "Gameplay locations",
+  "name": "Petrol pump station",
+  "folder": "16-gameplay-locations/petrol-pump-station"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Foot overbridge",
+  "folder": "17-road-infrastructure/foot-overbridge"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Road divider — concrete",
+  "folder": "17-road-infrastructure/road-divider-concrete"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Road divider — metal railing",
+  "folder": "17-road-infrastructure/road-divider-metal-railing"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Passenger bus shed / waiting shelter",
+  "folder": "17-road-infrastructure/passenger-bus-shed-waiting-shelter"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Traffic police box",
+  "folder": "17-road-infrastructure/traffic-police-box"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Traffic signal + countdown timer",
+  "folder": "17-road-infrastructure/traffic-signal-countdown-timer"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Street light — sodium yellow",
+  "folder": "17-road-infrastructure/street-light-sodium-yellow"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Plastic traffic cone",
+  "folder": "18-street-furniture-and-clutter/plastic-traffic-cone"
+ },
+ {
+  "group": "Road infrastructure",
+  "name": "Police barrier (striped)",
+  "folder": "18-street-furniture-and-clutter/police-barrier"
+ },
+ {
+  "group": "Clutter & signs",
+  "name": "Roadside trash pile",
+  "folder": "18-street-furniture-and-clutter/roadside-trash-pile"
+ },
+ {
+  "group": "Clutter & signs",
+  "name": "Large commercial billboard (fictional Bangla ads)",
+  "folder": "20-signs-ads-and-visual-noise/large-commercial-billboard"
+ },
+ {
+  "group": "Clutter & signs",
+  "name": "Shop signboards (blank for Bangla text)",
+  "folder": "20-signs-ads-and-visual-noise/shop-signboards"
+ },
+ {
+  "group": "Trees",
+  "name": "Rain tree / koroi (canopy)",
+  "folder": "21-trees-and-vegetation/rain-tree-koroi"
+ },
+ {
+  "group": "Trees",
+  "name": "Coconut palm",
+  "folder": "21-trees-and-vegetation/coconut-palm"
+ },
+ {
+  "group": "Trees",
+  "name": "Krishnachura (red flowering)",
+  "folder": "21-trees-and-vegetation/krishnachura"
+ },
+ {
+  "group": "Trees",
+  "name": "Median shrubs & hedges",
+  "folder": "21-trees-and-vegetation/median-shrubs-and-hedges"
+ },
+ {
+  "group": "Bus interior (cockpit cam)",
+  "name": "Bus seats (various)",
+  "folder": "23-bus-interior-and-driver-cabin/bus-seats"
+ },
+ {
+  "group": "Bus interior (cockpit cam)",
+  "name": "Grab rails & roof handles",
+  "folder": "23-bus-interior-and-driver-cabin/grab-rails-and-roof-handles"
+ },
+ {
+  "group": "Bus interior (cockpit cam)",
+  "name": "Dashboard with gauges",
+  "folder": "23-bus-interior-and-driver-cabin/dashboard-with-gauges"
+ },
+ {
+  "group": "Bus interior (cockpit cam)",
+  "name": "Steering wheel (big, horizontal)",
+  "folder": "23-bus-interior-and-driver-cabin/steering-wheel"
+ },
+ {
+  "group": "Texture / art references",
+  "name": "PBR textures: asphalt, concrete, brick, tin, plaster",
+  "folder": "22-terrain-surfaces-and-decals/pbr-textures-asphalt-concrete-brick-tin-plaster"
+ },
+ {
+  "group": "Texture / art references",
+  "name": "Rickshaw-art pattern set (vehicle skins)",
+  "folder": "22-terrain-surfaces-and-decals/rickshaw-art-pattern-set"
+ },
+ {
+  "group": "Texture / art references",
+  "name": "Truck-art pattern set (vehicle skins)",
+  "folder": "22-terrain-surfaces-and-decals/truck-art-pattern-set"
+ }
+]

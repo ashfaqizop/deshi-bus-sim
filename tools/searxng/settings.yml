@@ -1,0 +1,23 @@
+# Local SearXNG for reference-image gathering (Deshi Bus Sim).
+# Only listens on 127.0.0.1. Secret comes from SEARXNG_SECRET (set by start.ps1).
+use_default_settings: true
+
+general:
+  instance_name: "deshi-ref-search"
+
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json
+
+server:
+  port: 8888
+  bind_address: "127.0.0.1"
+  limiter: false
+  image_proxy: false
+  public_instance: false
+
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 12.0

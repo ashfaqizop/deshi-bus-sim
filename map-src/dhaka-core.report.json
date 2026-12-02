@@ -1,8 +1,8 @@
 {
  "roads": 3359,
- "roadPieces": 7591,
- "junctions": 3506,
- "buildings": 30361,
+ "roadPieces": 7601,
+ "junctions": 3505,
+ "buildings": 29706,
  "buildingParts": 21,
  "areas": 915,
  "lines": 221,
@@ -10,6 +10,7 @@
  "skipped": {
   "building: tiny (<4 m²)": 31,
   "building: outline replaced by parts": 11,
+  "building: street runs through it (mis-traced)": 655,
   "relation:route (logical, no own geometry)": 8,
   "relation:restriction (logical, no own geometry)": 12,
   "relation:public_transport (logical, no own geometry)": 7,
@@ -97,6 +98,25 @@
   "level=15": 1,
   "checkpoint=Guard Room-01": 1,
   "gate=2": 1
+ },
+ "widthFit": {
+  "open": 397,
+  "fits": 720,
+  "asym": 129,
+  "checked": 2303,
+  "narrowed": 1149,
+  "walksDropped": 25,
+  "widthBefore": 6410,
+  "widthAfter": 3976.6999999999684,
+  "shifted": 888,
+  "shiftSum": 794.9130634243406
+ },
+ "infill": {
+  "buildings": 18132,
+  "trees": 15744,
+  "deckStrips": 1054,
+  "freeBefore": 523,
+  "freeAfter": 190
  },
  "unclassifiedTotal": 494
 }

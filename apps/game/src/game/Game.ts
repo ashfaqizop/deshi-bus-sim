@@ -31,7 +31,6 @@ export class Game {
   private gameWorld: GameWorld | null = null;
   private loading = false;
   private roadTimer = 0;
-  private mapTimer = 0;
   private bigMap = new BigMap();
   /** Breadcrumb trail (x, z pairs) of where the bus has driven in this world. */
   private trail: number[] = [];
@@ -119,6 +118,7 @@ export class Game {
     this.trail = [];
     this.bigMap.reset();
     this.hud.setCredit(w instanceof CityWorld ? w.manifest.credits.join(' • ') : '');
+    this.hud.setWorldName(w instanceof CityWorld ? w.nameBn.split('—')[0].trim() : 'পরীক্ষা মাঠ');
     overlay?.close();
     this.loading = false;
   }
@@ -132,6 +132,38 @@ export class Game {
     this.prevPos.copy(this.curPos);
     this.prevRot.copy(this.curRot);
     this.acc = 0;
+  }
+
+  // ---- Dev-only map QA hook (tools/mapqa-shots.mjs). Fixed camera; bus parked out of sight. ----
+  private qaCam: { pos: THREE.Vector3; look: THREE.Vector3; fov: number } | null = null;
+  /** Load tiles around (x, z) and aim a fixed camera. view: 'top' (aerial ~70°) or 'street' (eye height, from `yaw` side). */
+  async qaGoto(x: number, z: number, view: 'top' | 'street' | 'deck', yaw = 0) {
+    const w = this.gameWorld;
+    if (!w) throw new Error('no world');
+    await w.prepare(x, z);
+    if (view === 'deck') { // chase-cam height on the highest road here (flyover / expressway deck)
+      const p = w.roadPose(x, 60, z);
+      if (p) {
+        const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+        this.bus.reset({ x, y: -500, z }, 0); this.bus.body.setEnabled(false);
+        this.snapshot(); this.prevPos.copy(this.curPos); this.prevRot.copy(this.curRot);
+        this.qaCam = { pos: new THREE.Vector3(p.x - fx * 14, p.y + 3, p.z - fz * 14), look: new THREE.Vector3(p.x + fx * 25, p.y - 0.5, p.z + fz * 25), fov: 60 };
+        for (let i = 0; i < 20; i++) { w.update(0.05, x, p.y, z); await new Promise((r) => requestAnimationFrame(r)); }
+        return;
+      }
+    }
+    const road = w.roadPose(x, 1, z);
+    const gy = road ? road.y - this.bus.spec.comHeight : 0;
+    this.bus.reset({ x, y: -500, z }, 0); // park the bus far below so it never blocks the view
+    this.bus.body.setEnabled(false);
+    this.snapshot(); this.prevPos.copy(this.curPos); this.prevRot.copy(this.curRot); // streaming follows renderPos
+    const look = new THREE.Vector3(x, gy + 1, z);
+    const pos = view === 'top'
+      ? new THREE.Vector3(x + Math.sin(yaw) * 35, gy + 95, z + Math.cos(yaw) * 35)
+      : new THREE.Vector3(x + Math.sin(yaw) * 28, gy + 2.2, z + Math.cos(yaw) * 28);
+    this.qaCam = { pos, look, fov: view === 'top' ? 55 : 70 };
+    // Let streaming + the build budget settle for a few frames.
+    for (let i = 0; i < 20; i++) { w.update(0.05, x, gy, z); await new Promise((r) => requestAnimationFrame(r)); }
   }
 
   /** Show the controls/help card (game stays paused until the player starts). */
@@ -157,6 +189,7 @@ export class Game {
   private resume() {
     if (this.loading) return;
     this.paused = false;
+    this.hud.flashRoadName();
     this.audio.start();
     this.renderer.domElement.focus();
   }
@@ -284,16 +317,16 @@ export class Game {
         this.trail.push(Math.round(this.renderPos.x * 10) / 10, Math.round(this.renderPos.z * 10) / 10);
         if (this.trail.length > 6000) this.trail.splice(0, 2);
       }
-      if ((this.mapTimer -= dt) <= 0) {
-        this.mapTimer = 0.1;
-        const mm = this.hud.minimap;
-        const { x, z } = this.renderPos;
-        mm.draw(this.gameWorld.minimapRoads(x, z, mm.radius + 50), this.gameWorld.minimapPoints(x, z, mm.radius), this.trail, x, z, heading, Math.abs(this.bus.forwardSpeed * 3.6));
-      }
+      this.hud.minimap.update(dt, this.gameWorld, this.trail, this.renderPos.x, this.renderPos.y, this.renderPos.z, heading, Math.abs(this.bus.forwardSpeed * 3.6));
       this.bigMap.update(this.renderPos.x, this.renderPos.z, heading, this.trail);
     }
     this.rig.update(dt, this.renderPos, this.renderRot, this.bus);
-    this.env.follow(this.renderPos);
+    if (this.qaCam) {
+      this.camera.position.copy(this.qaCam.pos);
+      this.camera.lookAt(this.qaCam.look);
+      this.camera.fov = this.qaCam.fov; this.camera.near = 0.3; this.camera.updateProjectionMatrix();
+      this.env.follow(this.qaCam.look);
+    } else this.env.follow(this.renderPos);
 
     const bus = this.bus, dtr = bus.drivetrain;
     if (dtr.displayGear !== this.lastGear) { this.audio.gearClunk(); this.lastGear = dtr.displayGear; }

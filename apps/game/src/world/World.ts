@@ -1,4 +1,4 @@
-import type { RegionOverview } from '@deshi/map';
+import type { RegionOverview, TileData } from '@deshi/map';
 // Common interface for drivable worlds (the proving ground and streamed real-map regions).
 export interface Pose { x: number; y: number; z: number; yaw: number }
 export interface SpawnOption { id: string; nameBn: string }
@@ -22,6 +22,8 @@ export interface GameWorld {
   roadAt(x: number, y: number, z: number): RoadInfo | null;
   minimapRoads(x: number, z: number, radius: number): MinimapRoad[];
   minimapPoints(x: number, z: number, radius: number): MinimapPoint[];
+  /** Raw data of currently loaded map tiles (3D minimap). Worlds without tiles omit it. */
+  minimapTiles?(): TileData[];
   /** Whole-region map data for the full-screen map. */
   overview(): Promise<RegionOverview | null>;
   dispose(): void;

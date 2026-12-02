@@ -21,6 +21,8 @@ export interface RoadWay {
   name?: string;
   nameBn?: string;
   surface?: string;
+  /** Driveway / parking aisle / alley: narrow, unmarked, no footpaths. */
+  minor?: boolean;
 }
 
 /** A trimmed piece of a road way between junctions, with heights. */

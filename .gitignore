@@ -9,3 +9,13 @@ screenshots/
 supabase/.temp/
 supabase/.branches/
 map-src/raw/
+asset-work/
+reference-images/
+
+# local SearXNG (source clone + venv)
+tools/searxng/src/
+tools/searxng/.venv/
+tools/searxng/*.log
+map-src/qa/shots/
+map-src/qa/*.qa*.json
+__pycache__/
