@@ -10,6 +10,7 @@ import './style.css';
 import type { User } from '@supabase/supabase-js';
 import { Game } from './game/Game';
 import { AuthScreen } from './ui/AuthScreen';
+import { showMenu } from './ui/Menu';
 import { fetchProfile, supabase, type Profile } from './net/supabase';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -24,28 +25,30 @@ async function signIn(): Promise<User | null> {
 }
 
 async function boot() {
-  // Build the world first so it is visible (blurred) behind the login screen.
   const game = await Game.create(canvas, ui);
-  if (!supabase) {
+  // Start loading Dhaka right away: it becomes the backdrop of the login screen.
+  const cityReady = game.loadWorld('city', 'farmgate', false);
+  if (supabase) {
+    game.inputCaptured = true;
+    const user = await signIn();
+    game.inputCaptured = false;
+    if (user) {
+      let profile: Profile | null = await fetchProfile(user.id);
+      // Profile table not reachable: fall back to sign-up metadata so play is not blocked.
+      profile ??= { id: user.id, username: String(user.user_metadata?.username ?? user.email?.split('@')[0] ?? 'চালক'), money: 0, xp: 0, level: 1 };
+      game.setProfile(profile, async () => {
+        await supabase!.auth.signOut();
+        location.reload();
+      });
+      game.toast(`স্বাগতম, ${profile.username}!`, 3);
+    }
+  } else {
     game.toast('অফলাইন মোড — সার্ভার কনফিগারেশন নেই', 4);
-    game.showHelp();
-    return;
   }
-  game.inputCaptured = true;
-  const user = await signIn();
-  game.inputCaptured = false;
-  if (!user) return;
-  let profile: Profile | null = await fetchProfile(user.id);
-  if (!profile) {
-    // Profile table not reachable yet: fall back to the sign-up metadata so play is not blocked.
-    profile = { id: user.id, username: String(user.user_metadata?.username ?? user.email?.split('@')[0] ?? 'চালক'), money: 0, xp: 0, level: 1 };
-  }
-  game.setProfile(profile, async () => {
-    await supabase!.auth.signOut();
-    location.reload();
-  });
+  await cityReady;
+  const choice = await showMenu({ cityName: game.cityName, spawns: game.citySpawns });
+  await game.loadWorld(choice.world, choice.spawn);
   game.showHelp();
-  game.toast(`স্বাগতম, ${profile.username}!`, 3);
 }
 
 boot().catch((err) => {

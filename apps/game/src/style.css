@@ -126,3 +126,40 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color:
 .auth .oauth { font: 700 15px var(--font-body); padding: 10px; border-radius: 8px; border: 0; cursor: pointer; color: #fff; }
 .auth .oauth.google { background: #fff; color: #222; }
 .auth .oauth.discord { background: #5865f2; }
+
+/* ---------- City HUD ---------- */
+.roadname { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); padding: 6px 18px; border-radius: 22px; background: rgba(18, 14, 24, 0.72); font: 700 17px var(--font-display); color: #fff; border-bottom: 3px solid var(--yellow); white-space: nowrap; }
+.roadname::before { content: '📍 '; }
+.map-corner { position: absolute; left: 16px; bottom: 18px; }
+.minimap { display: block; border-radius: 50%; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+.minimap-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.minimap-box .heading { padding: 3px 12px; border-radius: 14px; background: rgba(18, 14, 24, 0.75); font: 700 14px var(--font-display); color: var(--yellow); }
+
+/* ---------- Full-screen map ---------- */
+.bigmap { position: fixed; inset: 0; z-index: 15; background: #1b211e; }
+.bigmap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.bigmap canvas:active { cursor: grabbing; }
+.bigmap-bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-top: 4px solid transparent; border-image: var(--art) 1; }
+.bigmap-bar b { font: 800 20px var(--font-display); color: var(--yellow); }
+.bigmap-bar #bm-info { font-weight: 700; }
+.bigmap-bar .sep { opacity: 0.5; }
+.bigmap-bar button { font: 700 14px var(--font-body); color: var(--ink); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.bigmap-bar button:hover { background: rgba(255, 210, 63, 0.25); }
+.bigmap-legend { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; font-size: 13px; }
+.bigmap-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%; }
+.bigmap-legend .lg-bus { background: #ff2e63; }
+.bigmap-legend .lg-trail { background: none; border-radius: 0; height: 0; border-top: 3px dashed #ff2e63; }
+.bigmap-legend .lg-stop { background: #08d9d6; }
+.bigmap-legend .lg-spawn { background: #ffd23f; }
+.bigmap-legend .hint { opacity: 0.6; font-size: 11px; margin-top: 4px; }
+.credit { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 10px; opacity: 0.55; }
+.debug { left: 220px; }
+
+/* ---------- Menu & loading ---------- */
+.menu h2 { margin: 8px 0 2px; font-family: var(--font-display); font-size: 20px; color: var(--teal); }
+.menu .spawns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu button { font: 700 16px var(--font-body); color: var(--ink); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 10px; cursor: pointer; text-align: left; }
+.menu button:hover { background: rgba(255, 210, 63, 0.18); border-color: var(--yellow); }
+.menu .practice { width: 100%; }
+.loading .bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin: 6px 0 4px; }
+.loading .bar i { display: block; height: 100%; width: 5%; background: var(--art); transition: width 120ms; }

@@ -4,7 +4,11 @@ import { BusVehicle, LOCAL_BUS } from '@deshi/sim';
 import { BusModel } from '../render/BusModel';
 import { Environment } from '../render/Environment';
 import { loadLiveryFonts } from '../render/Livery';
-import { SPAWN, TestTrack } from '../world/TestTrack';
+import { TestTrack } from '../world/TestTrack';
+import { CityWorld } from '../world/city/CityWorld';
+import type { GameWorld, Pose } from '../world/World';
+import { LoadingOverlay } from '../ui/Menu';
+import { BigMap } from '../ui/BigMap';
 import { CAMERA_NAMES, CameraRig } from '../camera/CameraRig';
 import { Input, type GameAction } from '../input/Input';
 import { WheelCalibration } from '../input/WheelCalibration';
@@ -24,7 +28,13 @@ export class Game {
   private world!: RAPIER.World;
   private bus!: BusVehicle;
   private model!: BusModel;
-  private track!: TestTrack;
+  private gameWorld: GameWorld | null = null;
+  private loading = false;
+  private roadTimer = 0;
+  private mapTimer = 0;
+  private bigMap = new BigMap();
+  /** Breadcrumb trail (x, z pairs) of where the bus has driven in this world. */
+  private trail: number[] = [];
   private env: Environment;
   private rig: CameraRig;
   private input = new Input();
@@ -49,7 +59,8 @@ export class Game {
   private bump = 0;
 
   private constructor(canvas: HTMLCanvasElement, ui: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    // Logarithmic depth: a city has thin layers (ground, areas, roads) seen from far away — no flicker.
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.82;
@@ -69,20 +80,58 @@ export class Game {
     const g = new Game(canvas, ui);
     g.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     g.world.timestep = STEP;
-    g.track = new TestTrack(RAPIER, g.world, g.scene);
-    g.bus = new BusVehicle(RAPIER, g.world, LOCAL_BUS, { x: SPAWN.x, y: SPAWN.y, z: SPAWN.z }, SPAWN.yaw);
+    // The bus waits in the air until a world is loaded under it.
+    g.bus = new BusVehicle(RAPIER, g.world, LOCAL_BUS, { x: 0, y: 50, z: 0 }, 0);
     g.model = new BusModel(g.bus, 0);
     g.scene.add(g.model.root);
     g.snapshot();
     g.prevPos.copy(g.curPos);
     g.prevRot.copy(g.curRot);
-    // Let the bus settle onto its springs before the player sees it.
-    for (let i = 0; i < 240; i++) { g.bus.step(STEP, { throttle: 0, brake: 0, steer: 0, device: 'keyboard', handbrake: false }); g.world.step(); }
-    g.snapshot();
-    g.prevPos.copy(g.curPos);
-    g.prevRot.copy(g.curRot);
     requestAnimationFrame((t) => g.frame(t));
     return g;
+  }
+
+  /** City spawn list (for the menu) — available after loadWorld('city'). */
+  get citySpawns() { return this.gameWorld instanceof CityWorld ? this.gameWorld.spawns : []; }
+  get cityName() { return this.gameWorld instanceof CityWorld ? this.gameWorld.nameBn : undefined; }
+
+  /**
+   * Load a world and place the bus at a start point. 'city' falls back to the proving ground
+   * if the map has not been generated.
+   */
+  async loadWorld(kind: 'city' | 'test', spawnId?: string, showOverlay = true) {
+    this.loading = true;
+    this.paused = true;
+    const overlay = showOverlay ? new LoadingOverlay(kind === 'city' ? 'ঢাকার রাস্তা লোড হচ্ছে…' : 'পরীক্ষা মাঠ তৈরি হচ্ছে…') : null;
+    let w: GameWorld | null = this.gameWorld;
+    const want = kind === 'city' ? 'dhaka-core' : 'proving-ground';
+    if (!w || w.id !== want) {
+      this.gameWorld?.dispose();
+      this.gameWorld = null;
+      w = kind === 'city' ? await CityWorld.load(RAPIER, this.world, this.scene, 'dhaka-core') : null;
+      if (!w) w = new TestTrack(RAPIER, this.world, this.scene);
+      this.gameWorld = w;
+    }
+    const pose = w.spawn(spawnId);
+    await w.prepare(pose.x, pose.z, (f) => overlay?.progress(f));
+    this.scene.fog = new THREE.Fog(0xb9c2c8, w.fog[0], w.fog[1]);
+    this.placeBus(pose);
+    this.trail = [];
+    this.bigMap.reset();
+    this.hud.setCredit(w instanceof CityWorld ? w.manifest.credits.join(' • ') : '');
+    overlay?.close();
+    this.loading = false;
+  }
+
+  private placeBus(p: Pose) {
+    this.bus.reset({ x: p.x, y: p.y, z: p.z }, p.yaw);
+    this.bus.parkingBrake = true;
+    // Let the bus settle onto its springs before the player sees it.
+    for (let i = 0; i < 240; i++) { this.bus.step(STEP, { throttle: 0, brake: 0, steer: 0, device: 'keyboard', handbrake: false }); this.world.step(); }
+    this.snapshot();
+    this.prevPos.copy(this.curPos);
+    this.prevRot.copy(this.curRot);
+    this.acc = 0;
   }
 
   /** Show the controls/help card (game stays paused until the player starts). */
@@ -106,6 +155,7 @@ export class Game {
   }
 
   private resume() {
+    if (this.loading) return;
     this.paused = false;
     this.audio.start();
     this.renderer.domElement.focus();
@@ -158,19 +208,27 @@ export class Game {
       case 'debug': this.debug = !this.debug; if (!this.debug) hud.setDebug(null); break;
       case 'calibrate': this.calib.start(); break;
       case 'fullscreen': void this.toggleFullscreen(); break;
+      case 'map': if (this.gameWorld) { const w = this.gameWorld; void this.bigMap.toggle(() => w.overview()); } break;
     }
   }
 
-  /** Put the bus back on its wheels where it is (or at the depot if it is lost). */
+  /** Put the bus back on its wheels: on the nearest road lane in the city, in place elsewhere. */
   private resetBus() {
     const p = this.bus.position;
-    const far = Math.hypot(p.x, p.z) > 1200 || p.y < -20;
-    const x = far ? SPAWN.x : p.x, z = far ? SPAWN.z : p.z;
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.curRot);
-    const yaw = far ? SPAWN.yaw : Math.atan2(-fwd.x, -fwd.z);
-    const hit = this.world.castRay(new RAPIER.Ray({ x, y: 80, z }, { x: 0, y: -1, z: 0 }), 200, true, undefined, undefined, undefined, this.bus.body);
-    const ground = hit ? 80 - hit.timeOfImpact : 0;
-    this.bus.reset({ x, y: ground + this.bus.spec.comHeight + 0.4, z }, yaw);
+    const yaw = Math.atan2(-fwd.x, -fwd.z);
+    if (this.gameWorld instanceof CityWorld) this.gameWorld.lastYaw = yaw;
+    let pose = this.gameWorld?.roadPose(p.x, p.y, p.z) ?? null;
+    if (!pose) {
+      const far = !this.gameWorld || p.y < -20;
+      if (far && this.gameWorld) pose = this.gameWorld.spawn();
+      else {
+        const hit = this.world.castRay(new RAPIER.Ray({ x: p.x, y: 80, z: p.z }, { x: 0, y: -1, z: 0 }), 200, true, undefined, undefined, undefined, this.bus.body);
+        const ground = hit ? 80 - hit.timeOfImpact : 0;
+        pose = { x: p.x, y: ground + this.bus.spec.comHeight + 0.4, z: p.z, yaw };
+      }
+    }
+    this.bus.reset({ x: pose.x, y: pose.y, z: pose.z }, pose.yaw);
     this.snapshot();
     this.prevPos.copy(this.curPos);
     this.prevRot.copy(this.curRot);
@@ -187,7 +245,7 @@ export class Game {
     this.calib.update();
     const c = this.input.controls;
 
-    if (!this.paused) {
+    if (!this.paused && !this.loading && this.gameWorld) {
       this.acc += dt;
       let steps = 0;
       this.bump = 0;
@@ -211,7 +269,29 @@ export class Game {
     this.model.root.position.copy(this.renderPos);
     this.model.root.quaternion.copy(this.renderRot);
     this.model.update();
-    this.track.syncProps();
+    if (this.gameWorld && !this.loading) {
+      this.gameWorld.update(dt, this.renderPos.x, this.renderPos.y, this.renderPos.z);
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.renderRot);
+      const heading = Math.atan2(-fwd.x, -fwd.z);
+      if ((this.roadTimer -= dt) <= 0) {
+        this.roadTimer = 0.5;
+        const info = this.gameWorld.roadAt(this.renderPos.x, this.renderPos.y, this.renderPos.z);
+        this.hud.setRoadName(info ? info.nameBn ?? info.name ?? null : null);
+      }
+      // Breadcrumb trail every ~8 m (capped).
+      const n = this.trail.length;
+      if (n < 2 || Math.hypot(this.renderPos.x - this.trail[n - 2], this.renderPos.z - this.trail[n - 1]) > 8) {
+        this.trail.push(Math.round(this.renderPos.x * 10) / 10, Math.round(this.renderPos.z * 10) / 10);
+        if (this.trail.length > 6000) this.trail.splice(0, 2);
+      }
+      if ((this.mapTimer -= dt) <= 0) {
+        this.mapTimer = 0.1;
+        const mm = this.hud.minimap;
+        const { x, z } = this.renderPos;
+        mm.draw(this.gameWorld.minimapRoads(x, z, mm.radius + 50), this.gameWorld.minimapPoints(x, z, mm.radius), this.trail, x, z, heading, Math.abs(this.bus.forwardSpeed * 3.6));
+      }
+      this.bigMap.update(this.renderPos.x, this.renderPos.z, heading, this.trail);
+    }
     this.rig.update(dt, this.renderPos, this.renderRot, this.bus);
     this.env.follow(this.renderPos);
 

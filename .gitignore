@@ -8,3 +8,4 @@ target/
 screenshots/
 supabase/.temp/
 supabase/.branches/
+map-src/raw/

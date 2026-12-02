@@ -29,7 +29,12 @@ if (await page.$('.auth')) {
   await page.fill('input[name=password]', process.env.TEST_PASSWORD ?? '');
   await page.click('.primary');
 }
-await page.waitForSelector('#help:not(.hidden) #start', { timeout: 60000 });
+// World / start-point menu.
+await page.waitForSelector('.menu', { timeout: 120000 });
+await page.screenshot({ path: `${out}/00-menu.png` });
+const spawn = process.env.SPAWN ?? 'farmgate';
+if (spawn === 'test') await page.click('[data-test]'); else await page.click(`[data-spawn="${spawn}"]`);
+await page.waitForSelector('#help:not(.hidden) #start', { timeout: 180000 });
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${out}/01-help.png` });
 await page.click('#start');
@@ -58,6 +63,17 @@ await drag(-330);
 await page.screenshot({ path: `${out}/08-front.png` });
 await drag(-300);
 await page.screenshot({ path: `${out}/09-right-side.png` });
+// Aerial view: zoom the orbit camera out.
+await page.mouse.move(640, 360);
+for (let i = 0; i < 10; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60); }
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${out}/10-aerial.png` });
+await page.keyboard.press('KeyN');
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${out}/11-bigmap.png` });
+await page.keyboard.press('KeyN');
+const road = await page.textContent('#roadname');
+console.log('road name shown:', road);
 const debug = await page.textContent('#debug');
 console.log(debug);
 console.log(errors.length ? errors.slice(0, 20).join('\n') : 'no console errors');

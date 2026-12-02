@@ -2,11 +2,11 @@ import type { BusControls, SteerDevice } from '@deshi/sim';
 
 export type GameAction =
   | 'shiftUp' | 'shiftDown' | 'toggleGearMode' | 'camera' | 'reset' | 'parkingBrake'
-  | 'engine' | 'help' | 'mute' | 'debug' | 'calibrate' | 'fullscreen';
+  | 'engine' | 'help' | 'mute' | 'debug' | 'calibrate' | 'fullscreen' | 'map';
 
 const KEY_ACTIONS: Record<string, GameAction> = {
   KeyE: 'shiftUp', KeyQ: 'shiftDown', KeyT: 'toggleGearMode', KeyC: 'camera', KeyR: 'reset',
-  KeyP: 'parkingBrake', KeyI: 'engine', F1: 'help', KeyM: 'mute', F3: 'debug', F2: 'calibrate', F11: 'fullscreen',
+  KeyP: 'parkingBrake', KeyI: 'engine', F1: 'help', KeyM: 'mute', F3: 'debug', F2: 'calibrate', F11: 'fullscreen', KeyN: 'map',
 };
 
 /** Standard-mapping gamepad buttons. */
@@ -123,6 +123,7 @@ export class Input {
           if (edge(PAD.X)) this.actions.push('parkingBrake');
           if (edge(PAD.BACK)) this.actions.push('reset');
           if (edge(PAD.START)) this.actions.push('help');
+          if (edge(12)) this.actions.push('map'); // d-pad up
         }
         this.padPrev.set(pad.index, pressed);
       }

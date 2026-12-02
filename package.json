@@ -5,14 +5,18 @@
   "type": "module",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "tools/mapgen"
   ],
   "scripts": {
     "dev": "npm run dev -w @deshi/game",
     "build": "npm run build -w @deshi/game",
-    "test": "npm test -w @deshi/sim",
-    "typecheck": "tsc -p packages/sim --noEmit && tsc -p apps/game --noEmit",
-    "desktop:dev": "npm run tauri -w @deshi/desktop -- dev"
+    "test": "npm test -w @deshi/sim && npm test -w @deshi/mapgen",
+    "typecheck": "tsc -p packages/sim && tsc -p packages/map && tsc -p tools/mapgen && tsc -p apps/game",
+    "map:fetch": "node tools/mapgen/fetch.mjs",
+    "map:build": "node tools/mapgen/src/build.ts",
+    "map:download": "node tools/mapgen/download-pbf.mjs",
+    "map:extract": "node tools/mapgen/extract.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",

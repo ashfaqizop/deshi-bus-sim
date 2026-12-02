@@ -95,7 +95,7 @@ export class CameraRig {
       cam.position.copy(this.pos);
       cam.lookAt(this.look);
       cam.fov = 60;
-      cam.near = 0.1;
+      cam.near = 0.3;
     }
     cam.updateProjectionMatrix();
   }

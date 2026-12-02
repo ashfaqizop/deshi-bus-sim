@@ -1,5 +1,6 @@
 import { bnFixed, bnGear, bnMoney } from './bn';
 import type { Profile } from '../net/supabase';
+import { Minimap } from './Minimap';
 
 export interface HudState {
   speedKmh: number;
@@ -30,6 +31,9 @@ export class Hud {
   private helpEl: HTMLElement;
   private debugEl: HTMLElement;
   private toastTimer = 0;
+  private roadEl: HTMLElement;
+  private creditEl: HTMLElement;
+  readonly minimap: Minimap;
   private startCb?: () => void;
 
   constructor(root: HTMLElement) {
@@ -51,6 +55,9 @@ export class Hud {
           <span data-l="engine">ইঞ্জিন বন্ধ</span>
         </div>
       </div>
+      <div class="roadname hidden" id="roadname"></div>
+      <div class="map-corner" id="mapcorner"></div>
+      <div class="credit" id="credit"></div>
       <div class="toast hidden" id="toast"></div>
       <div class="debug panel hidden" id="debug"></div>
       <div class="help-wrap hidden" id="help">
@@ -72,6 +79,7 @@ export class Hud {
               <tr><td>C</td><td>ক্যামেরা বদলান (মাউস টেনে চারপাশ দেখুন)</td></tr>
               <tr><td>I</td><td>ইঞ্জিন চালু/বন্ধ</td></tr>
               <tr><td>R</td><td>বাস রাস্তায় ফেরান</td></tr>
+              <tr><td>N</td><td>পুরো মানচিত্র</td></tr>
               <tr><td>M</td><td>শব্দ বন্ধ/চালু</td></tr>
             </table>
             <table>
@@ -82,6 +90,7 @@ export class Hud {
               <tr><td>X</td><td>পার্কিং ব্রেক</td></tr>
               <tr><td>RB / LB</td><td>গিয়ার</td></tr>
               <tr><td>Y</td><td>ক্যামেরা</td></tr>
+              <tr><td>D-pad ↑</td><td>পুরো মানচিত্র</td></tr>
               <tr><th colspan="2">স্টিয়ারিং হুইল</th></tr>
               <tr><td>F2</td><td>হুইল ও প্যাডেল ক্যালিব্রেশন</td></tr>
               <tr><th colspan="2">অন্যান্য</th></tr>
@@ -101,6 +110,9 @@ export class Hud {
     this.toastEl = $('toast');
     this.helpEl = $('help');
     this.debugEl = $('debug');
+    this.roadEl = $('roadname');
+    this.creditEl = $('credit');
+    this.minimap = new Minimap($('mapcorner'));
     this.segs = [...root.querySelectorAll<HTMLElement>('.rpm i')];
     root.querySelectorAll<HTMLElement>('.lamps span').forEach((el) => (this.lamps[el.dataset.l!] = el));
     $('start').addEventListener('click', () => { this.setHelp(false); this.startCb?.(); });
@@ -126,6 +138,14 @@ export class Hud {
     this.toastEl.classList.remove('hidden');
     this.toastTimer = seconds;
   }
+
+  setRoadName(name: string | null) {
+    this.roadEl.classList.toggle('hidden', !name);
+    if (name && this.roadEl.textContent !== name) this.roadEl.textContent = name;
+  }
+
+  setCredit(text: string) { this.creditEl.textContent = text; }
+  setMinimapVisible(v: boolean) { this.minimap.el.classList.toggle('hidden', !v); }
 
   setDebug(text: string | null) {
     this.debugEl.classList.toggle('hidden', text === null);

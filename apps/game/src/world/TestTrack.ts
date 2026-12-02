@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import type RAPIER_NS from '@dimforge/rapier3d-compat';
 import { rng } from '../render/Livery';
 import { concreteTexture, facadeTexture, groundTexture, hazardTexture, roadTexture, signTexture } from './textures';
+import type { GameWorld, MinimapPoint, MinimapRoad, Pose, RoadInfo, SpawnOption } from './World';
+import type { RegionOverview } from '@deshi/map';
+import { disposeGroup } from './city/CityWorld';
 
 type R = typeof RAPIER_NS;
 
@@ -15,10 +18,18 @@ export const SPAWN = { x: -52.2, y: 1.3, z: 60, yaw: 0 };
 const ROAD_W = 9;
 const ROUGH = { x0: -6, x1: 6, z0: -30, z1: 30 };
 
-export class TestTrack {
+export class TestTrack implements GameWorld {
+  readonly id = 'proving-ground';
+  readonly nameBn = 'পরীক্ষা মাঠ';
+  readonly spawns: SpawnOption[] = [{ id: 'depot', nameBn: 'ডিপো' }];
+  readonly fog: [number, number] = [280, 1600];
   readonly props: DynamicProp[] = [];
+  private scene = new THREE.Group();
+  private colliders: RAPIER_NS.Collider[] = [];
+  private loopPts: number[] = [];
 
-  constructor(private R: R, private world: RAPIER_NS.World, private scene: THREE.Scene) {
+  constructor(private R: R, private world: RAPIER_NS.World, parent: THREE.Scene) {
+    parent.add(this.scene);
     this.ground();
     this.loopRoad();
     this.speedBreakers();
@@ -32,7 +43,36 @@ export class TestTrack {
   }
 
   private fixed(desc: RAPIER_NS.ColliderDesc) {
-    return this.world.createCollider(desc.setFriction(1.0));
+    const c = this.world.createCollider(desc.setFriction(1.0));
+    this.colliders.push(c);
+    return c;
+  }
+
+  spawn(): Pose { return { x: SPAWN.x, y: SPAWN.y, z: SPAWN.z, yaw: SPAWN.yaw }; }
+  async prepare() { /* everything is built up front */ }
+  update() { this.syncProps(); }
+  roadPose(): Pose | null { return null; }
+  roadAt(x: number, _y: number, z: number): RoadInfo | null {
+    const onLoop = Math.abs(Math.abs(x) - 50) < 6 && Math.abs(z) <= 100;
+    return onLoop ? { nameBn: 'পরীক্ষা মাঠের রাস্তা', kind: 'secondary' } : null;
+  }
+  minimapRoads(): MinimapRoad[] { return [{ kind: 'secondary', width: ROAD_W, pts: this.loopPts }]; }
+  minimapPoints(): MinimapPoint[] { return [{ kind: 'stop', x: -57.5, z: -40, nameBn: 'বাস স্টপ' }]; }
+  async overview(): Promise<RegionOverview> {
+    const pts: number[] = [];
+    for (let i = 0; i < this.loopPts.length; i += 3) pts.push(this.loopPts[i], this.loopPts[i + 2]);
+    return {
+      format: 1, bounds: [-200, -220, 120, 220],
+      roads: [{ kind: 'secondary', w: ROAD_W, name: 'পরীক্ষা মাঠের রাস্তা', pts }],
+      areas: [],
+      labels: [{ kind: 'stop', nameBn: 'বাস স্টপ', x: -57.5, z: -40 }, { kind: 'spawn', nameBn: 'ডিপো', x: -78, z: 62 }, { kind: 'landmark', nameBn: '১২% ঢাল', x: -130, z: -20 }],
+    };
+  }
+
+  dispose() {
+    for (const c of this.colliders) this.world.removeCollider(c, false);
+    for (const p of this.props) this.world.removeRigidBody(p.body);
+    disposeGroup(this.scene);
   }
 
   private ground() {
@@ -95,6 +135,7 @@ export class TestTrack {
     for (let z = -100; z < 100; z += 2) add(50, z);
     for (let a = 0; a < Math.PI; a += 0.04) add(50 * Math.cos(a), 100 + 50 * Math.sin(a));
     this.scene.add(roadRibbon(pts, ROAD_W, true));
+    this.loopPts = [...pts, pts[0]].flatMap((p) => [p.x, 0, p.y]);
     // Connector to the depot.
     this.scene.add(roadRibbon([new THREE.Vector2(-60, 70), new THREE.Vector2(-54.5, 70)], ROAD_W, false));
   }
